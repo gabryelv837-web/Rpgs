@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forja de Animes</title>
+<meta name="claude:search" content="Criador de RPGs narrativos de anime em português. Sala de narração online com perfis, foto e banner; o narrador escreve a cena e libera quem responde.">
+<link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0e0e11;--ink:#f5f5f7;--hot:#ff3b6b;--cy:#ff3b6b;--soft:#2a2a31;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%}
+.ic{width:24px;height:24px;vertical-align:-6px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 4px var(--cy))}
+.nar{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'M PLUS Rounded 1c',sans-serif}
+main{height:100%;max-width:640px;margin:auto;display:flex;flex-direction:column}
+#v{flex:1;min-height:0;display:flex;flex-direction:column}
+nav{display:flex;border-top:2px solid var(--hot);background:var(--card)}nav button{flex:1;border:0;border-radius:0}nav .on{background:linear-gradient(120deg,var(--hot),#141416)}
+button,input,textarea,select,.bt{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--cy);border-radius:12px;padding:9px 12px;cursor:pointer}
+input,textarea,select{width:100%;background:var(--bg);border-color:var(--soft);cursor:auto}
+#topo{padding:8px;border-bottom:2px solid var(--hot);background:var(--card)}
+#chat{flex:1;overflow:auto;padding:10px}
+.msg{display:flex;gap:8px;margin-bottom:10px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;padding:0;background:var(--soft) center/cover}
+.txt{flex:1;min-width:0;border:2px solid var(--soft);border-radius:4px 14px 14px 14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt b{color:var(--hot);display:block;font-size:13px}
+.n .txt{border-color:var(--cy);min-height:150px;background:radial-gradient(circle at 80% 30px,#ff3b5c 0 18px,transparent 40px),linear-gradient(#000,#09090b 60%,#1c1c21);display:flex;flex-direction:column;justify-content:flex-end}
+#barra{display:flex;gap:8px;padding:8px}#barra textarea{height:48px;resize:none}
+#aviso{margin:0;text-align:center;font-size:13px;padding-bottom:4px}
+.perfil{flex:1;overflow:auto;padding:12px}.perfil>*{display:block;margin-bottom:10px}
+.banner{height:130px;border-radius:14px;background:linear-gradient(135deg,#050506,#26262d) center/cover}
+.perfil .av{width:88px;height:88px;margin:-54px 0 10px 14px;border:4px solid var(--bg)}
+#ver{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px}#ver[hidden]{display:none}
+#ver>div{width:100%;max-width:360px;background:var(--card);border-radius:18px;padding:12px}
+.perfil{text-align:center;background:center/cover}
+.carta{background:#0a0a0ce6;border:1.5px solid var(--c,var(--hot));border-radius:26px;overflow:hidden;box-shadow:0 0 28px -6px var(--c,var(--hot));padding-bottom:14px}
+.carta .banner{display:block;border-radius:0;height:140px;position:relative}
+.carta .av{display:block;width:104px;height:104px;margin:-58px auto 8px;position:relative;border:3px solid var(--c,var(--hot));outline:4px solid var(--bg)}
+.carta input,.carta textarea{text-align:center;background:transparent;border:0;border-bottom:1px solid var(--soft);border-radius:0;width:88%;resize:none}
+#nome{font-size:24px;font-weight:700}
+.chip{display:inline-block;font-size:13px;padding:5px 10px;border-radius:20px;background:#000a;border:1px solid var(--c,var(--hot));margin:3px;cursor:pointer;color:#fff}
+.banner .chip{position:absolute;right:6px;top:6px}
+.cor{width:30px;height:30px;border-radius:50%;margin:4px;border:3px solid transparent;padding:0}.cor.on{border-color:#fff}
+.grande{width:100%;background:linear-gradient(120deg,var(--hot),#141416);border:0;color:#fff;font-weight:700}
+.txt img{display:block;width:100%;border-radius:10px;margin-top:6px}.txt b{color:var(--c,var(--hot))}
+#barra .on{background:var(--hot)}
+.n .txt.ci{background:var(--card);min-height:0}
+.txt.bn{min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 0 4px #000,0 1px 2px #000}.txt.ci img{margin:6px 0}
+main{background:radial-gradient(110% 35% at 50% 0,color-mix(in srgb,var(--hot) 24%,transparent),transparent),repeating-radial-gradient(circle at 50% 45%,transparent 0 58px,#ffffff08 59px 60px)}
+nav{margin:6px 12px 8px;padding:5px;gap:5px;border:1px solid color-mix(in srgb,var(--hot) 45%,#000);border-radius:28px;background:#0e0e11;box-shadow:0 0 22px -8px var(--hot)}
+nav button{border-radius:22px;background:transparent;font-size:12px;font-weight:700;line-height:1.2}nav .ic{margin:0}
+nav .on{background:linear-gradient(135deg,var(--hot),color-mix(in srgb,var(--hot) 30%,#000));box-shadow:0 0 16px -4px var(--hot)}
+#topo{margin:8px 8px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--hot) 50%,#000);border-radius:22px;background:#0c0c0fe6;box-shadow:0 8px 24px -12px var(--hot)}
+.nar input{font:22px 'Reggae One',sans-serif;background:transparent;border:0;border-bottom:1px solid var(--soft);border-radius:0;padding:2px 4px}
+.nar b{background:var(--hot);color:#fff;border-radius:20px;padding:3px 10px;text-shadow:0 1px 2px #000}
+#vez{border-radius:20px;text-align:center;font-weight:700;font-size:14px}
+.msg .av{width:46px;height:46px;border:2px solid var(--hot);box-shadow:0 0 12px -2px var(--hot)}
+.msg .txt{border:1.5px solid var(--c);border-radius:6px 22px 22px 22px;box-shadow:0 6px 20px -10px var(--c)}
+.msg .txt b{font:15px 'Reggae One',sans-serif;letter-spacing:.5px}
+#aviso{align-self:center;background:#111114;border-radius:20px;padding:3px 14px;margin-bottom:6px;opacity:.85}#aviso:empty{display:none}
+#barra{margin:0 8px;padding:5px;gap:6px;align-items:center;background:#0e0e11;border:1px solid var(--soft);border-radius:32px}
+#barra textarea{flex:1;min-width:0;margin:0;border:0;background:transparent}
+#barra button,#barra .bt{flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#1c1c22}
+#barra .ic{margin:0}#barra #env,#barra .bt.on{background:var(--hot);box-shadow:0 0 16px -3px var(--hot)}#barra :disabled{opacity:.4}
+.carta h3,.perfil h3,#nome{font-family:'Reggae One',sans-serif;font-weight:400}
+.grande,.perfil button:not(.cor){border-radius:30px}
+.carta .chip{border-radius:20px}.cor.on{box-shadow:0 0 14px var(--hot)}
+#barra textarea[maxlength="20000"]{height:110px}
+.cg{display:inline-block;font:700 11px sans-serif;border:1px solid #fff8;border-radius:20px;padding:1px 8px;vertical-align:middle;text-shadow:none}
+.cab{display:flex;align-items:center;gap:10px;padding:10px 14px 6px;border-bottom:1px solid var(--soft)}.cab div{flex:1}.cab h2{margin:0;font:400 27px/1.25 'Reggae One',sans-serif;text-shadow:2px 2px 0 color-mix(in srgb,var(--hot) 70%,#000)}.cab small{opacity:.6}.cab button{display:flex;align-items:center;font-size:13px;font-weight:700;border-radius:14px}
+nav{margin:0;padding:8px 6px 6px;gap:0;border:0;border-top:1px solid color-mix(in srgb,var(--hot) 60%,#000);border-radius:26px 26px 0 0;background:linear-gradient(#131317,#050506);box-shadow:0 -10px 30px -16px var(--hot)}
+nav button{position:relative;border:0;background:none;color:#8b8b96;padding:4px 0;letter-spacing:.3px}
+nav .ic{position:relative;z-index:1;display:block;margin:8px auto 10px;filter:none}
+nav br{display:none}
+nav .on{background:none;box-shadow:none;color:#fff}
+nav .on::before{content:"";position:absolute;top:8px;left:calc(50% - 16px);width:32px;height:32px;border-radius:9px;transform:rotate(45deg);background:linear-gradient(135deg,var(--hot),color-mix(in srgb,var(--hot) 40%,#000));border:1px solid #fff6;box-shadow:0 0 20px var(--hot)}
+.dito{display:block;margin:8px -4px 0;padding:10px 12px;border-radius:12px;border-left:4px solid var(--c,var(--hot));background:#000e;color:#fff;font-size:18px;line-height:1.55;text-shadow:none}
+#ver{z-index:20}
+.acoes{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.acoes button{font-size:12px;padding:2px 10px;border-color:var(--soft);text-shadow:none}
+#mais{display:block;margin:0 auto 10px}
+/* estilo mangá */
+body{background:#050507}
+main{background:radial-gradient(#ffffff12 1px,transparent 1.6px) 0 0/11px 11px,radial-gradient(120% 45% at 100% 0,color-mix(in srgb,var(--hot) 38%,transparent),transparent 70%),linear-gradient(#0b0b10,#050507)}
+.cab{position:relative;overflow:hidden;border:0;border-bottom:3px solid var(--hot);padding:14px 16px 10px;background:linear-gradient(100deg,#000 45%,color-mix(in srgb,var(--hot) 30%,#000))}
+.cab::after{content:attr(data-j);position:absolute;right:92px;top:-14px;font:80px/1 'Reggae One',serif;color:var(--hot);opacity:.28;transform:rotate(-8deg);pointer-events:none}
+.cab h2{font-size:30px;text-shadow:3px 3px 0 var(--hot)}.cab small{color:#c9c9d2}
+.cab button{position:relative;z-index:1;border-radius:30px;background:#000c;font-size:14px}
+#chat{padding:16px 12px;scroll-behavior:auto}
+.msg{margin-bottom:16px;animation:surge .22s ease-out}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+.msg .av{border-radius:14px;transform:rotate(-3deg)}
+.msg .txt{flex:0 1 auto;min-width:58%;background-color:#121218;box-shadow:4px 4px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.msg.eu{flex-direction:row-reverse}.msg.eu .txt{border-radius:22px 6px 22px 22px;box-shadow:-4px 4px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.msg.n{display:block;position:relative}.msg.n .av{position:absolute;left:10px;top:10px;z-index:1}
+.msg.n .txt{border:3px solid #f5f5f7;border-radius:6px;box-shadow:7px 7px 0 var(--hot);min-width:0}
+.msg.n .txt b{margin-left:56px;min-height:44px}
+.msg.n .txt:not(.ci){min-height:170px;background:repeating-conic-gradient(from 0deg at 50% 40%,#ffffff12 0 1deg,transparent 1deg 7deg),radial-gradient(circle at 50% 40%,#000 15%,transparent 70%),#15151c}
+.dito{background:#000d;border-radius:4px 14px 4px 14px;font-size:17px}
+.acoes button{background:#000a;border-radius:20px;color:#d5d5dd}
+#chat>div:not(.msg){margin:18vh auto 0;max-width:240px;text-align:center;color:#a9a9b4;font:18px 'Reggae One',sans-serif}
+#chat>div:not(.msg)::before{content:"無";display:block;font-size:84px;color:var(--hot);opacity:.5}
+#barra{border:2px solid color-mix(in srgb,var(--hot) 55%,#000);box-shadow:0 0 20px -8px var(--hot)}
+#barra:focus-within{border-color:var(--hot)}
+#barra #env{transform:rotate(-6deg)}
+nav{border-top:3px solid var(--hot);border-radius:0;background:#000}nav button{font-size:11px}
+button,.bt{transition:transform .1s}button:active,.bt:active{transform:scale(.94)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.perfil{padding:18px 14px}
+.carta{border-width:3px;border-radius:10px;box-shadow:8px 8px 0 var(--c,var(--hot))}
+.carta .av{border-radius:24px;transform:rotate(-3deg)}
+.grande{background:var(--hot);border-radius:10px;box-shadow:5px 5px 0 #fff;font:400 19px 'Reggae One',sans-serif;text-shadow:1px 1px 2px #000;margin-top:8px}
+#ver{background:#000d;place-items:end center;padding:12px}
+#ver>div{border:2px solid var(--hot);border-radius:24px;animation:surge .2s ease-out}
+#ver .msg .txt{min-width:0}
+select{border-radius:20px}.chip{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style id="fotos"></style></head><body><main><div id="v"></div><nav></nav></main><div id="ver" hidden></div>
+<div id="entrar" style="position:fixed;inset:0;z-index:50;background:#050507;display:grid;place-content:center;text-align:center;gap:16px;padding:24px"><h1 style="font-family:'Reggae One',serif;margin:0">Forja de Animes</h1><button id="google" class="grande">Entrar com Google</button><p id="erroLogin"></p></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ====== PREENCHA AQUI ====== */
+const CONFIG={apiKey:"AIzaSyCdnOdw1F1m-2cpGecwTo2oCZW9VOQEnbQ",authDomain:"rpgs-ad01a.firebaseapp.com",projectId:"rpgs-ad01a",appId:"1:41515210375:web:7480a7d2b446349f950a22"};
+const EMAIL_DONO="victofreitas788@gmail.com";
+/* =========================== */
+(()=>{const q=i=>document.getElementById(i),diz=t=>q("erroLogin").textContent=t;
+if(CONFIG.apiKey=="COLE_AQUI")return diz("Falta colar a configuração do Firebase no index.html.");
+firebase.initializeApp(CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+q("google").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>diz("Não deu para entrar ("+e.code+"). Abra no Chrome ou Safari."));
+const logado=new Promise(r=>auth.onAuthStateChanged(u=>{if(u){q("entrar").style.display="none";r(u)}}));
+const doc_=d=>({id:d.id,exists:d.exists,data:()=>d.data(),metadata:d.metadata});
+function ouvir(ref,conv,ok,err){(function liga(){ref.onSnapshot(s=>ok(conv(s)),e=>{if(e.code=="permission-denied"){ok(conv(null));setTimeout(liga,8000)}else err&&err(e)})})()}
+const db={doc:p=>{const r=fs.doc(p);return{get:async()=>doc_(await r.get()),set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(a,b)=>ouvir(r,s=>s?doc_(s):{exists:false,data:()=>undefined},a,b)}},collection:p=>({onSnapshot:(a,b)=>ouvir(fs.collection(p),s=>({docs:s?s.docs.map(doc_):[]}),a,b)})};
+const imgs={};
+window.urlImg=id=>{if(imgs[id]===undefined){imgs[id]="";fs.doc("imgs/"+id).get().then(s=>{const d=s.exists?s.data().d:"";if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d)){imgs[id]=d;pintar()}}).catch(()=>delete imgs[id])}return imgs[id]};
+const assets={upload:async blob=>{const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)}),id=fs.collection("imgs").doc().id;await fs.doc("imgs/"+id).set({d});return{id}}};
+window.claude={use:async n=>{const u=await logado;return n=="db"?db:n=="assets"?assets:{id:async()=>u.uid,isOwner:async()=>u.email==EMAIL_DONO&&u.emailVerified}}};
+})();
+</script>
+<script>
+const $=q=>document.querySelector(q);
+const h=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const img=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`style="background-image:url(${u})"`:"";
+let db,arq,eu,dono=false,turno="",fundo="",jog={},msgs=[],aba="Recepção",rasc=null,estado="Conectando à sala...";
+const CH={"Recepção":"rec",Fichas:"fichas",Sala:"msgs",Off:"off"},todas={off:[],rec:[],fichas:[],msgs:[]};
+let fechado={},temFicha=false,cargos={},gente={},donoId="",listaDe="";
+const TONS={dono:{ouro:"#e0a800"},narrador:{preto:"#000",rosa:"#e8468f"},membro:{azul:"#2563eb",marrom:"#7c4a2a"}},NOMES={dono:"Dono",narrador:"Narrador",membro:"Membro"};
+const cargoDe=u=>!u?"":dono&&u==eu||u==donoId?"dono":["narrador","membro"].includes(cargos[u])?cargos[u]:"";
+const ehNar=()=>["dono","narrador"].includes(cargoDe(eu));
+const veSala=()=>ehNar()||cargoDe(eu)=="membro";
+const seloCargo=u=>{const c=cargoDe(u),t=TONS[c];return t?`<span class="cg" style="background:${t[jog[u]?.tom]||Object.values(t)[0]};color:${c=="dono"?"#000":"#fff"}">${NOMES[c]}</span>`:""};
+const adms={},mods={};
+const ehAdm=u=>!!u&&!!adms[u]?.a;
+const ehMod=u=>!!u&&(u==donoId||dono&&u==eu||ehAdm(u));
+const selo=u=>seloCargo(u)+(ehAdm(u)?' <span class="cg" style="background:#1faa59;color:#000">ADM</span>':"");
+function punicao(u){if(!u||u==donoId||dono&&u==eu)return null;const o=mods[donoId]?.[u];if(o?.tipo)return o;let r=null;for(const[a,alvos]of Object.entries(mods)){const x=alvos?.[u];if(x&&(a==donoId||ehAdm(a)||x.t<adms[a]?.t)&&(!r||x.t>r.t))r=x}return r}
+const pena=u=>punicao(u)?.tipo||"";
+const possoPunir=u=>u!=eu&&u!=donoId&&ehMod(eu)&&(dono||!ehAdm(u)&&!mods[donoId]?.[u]?.tipo);
+function botoes(u){let r="";if(dono&&u!=eu)r+=`<button class="chip" data-adm="${h(u)}">${ehAdm(u)?"Tirar ADM":"Tornar ADM"}</button>`;
+if(listaDe=="Off"&&possoPunir(u)){const t=pena(u);r+=`<button class="chip" data-pena="${t=="mudo"?"":"mudo"}" data-alvo="${h(u)}">${t=="mudo"?"Tirar silêncio":"Silenciar"}</button><button class="chip" data-pena="${t=="banido"?"":"banido"}" data-alvo="${h(u)}">${t=="banido"?"Desbanir":"Banir"}</button>`}return r?`<div>${r}</div>`:""}
+function lista(){const ids=[...new Set([...Object.keys(gente),...Object.keys(jog),...Object.values(todas).flat().map(m=>m.uid)])].filter(u=>listaDe!="Sala"||["dono","narrador","membro"].includes(cargoDe(u)));
+$("#ver").innerHTML=`<div style="max-height:80vh;overflow:auto"><h3>${h(listaDe)}: ${ids.length} no grupo</h3><p id="vagas" role="status">Vagas ocupadas: ${ocupadas()} de ${LIMITE} (com o dono)</p>${ids.map(u=>`<div class="msg" style="align-items:center"><button class="av" data-ver="${h(u)}" aria-label="Ver perfil" ${img(jog[u]?.foto)}></button><div style="flex:1;min-width:0">${h(jog[u]?.nome||"Sem nome")} ${selo(u)}${dono&&u!=eu?`<select data-u="${h(u)}" aria-label="Cargo">${[["nenhum","Sem cargo"],["membro","Membro"],["narrador","Narrador"]].map(([v,n])=>`<option value="${v}" ${(cargoDe(u)||"nenhum")==v?"selected":""}>${n}</option>`).join("")}</select>`:""}${botoes(u)}</div></div>`).join("")}<button data-a="fechar">Fechar</button></div>`;$("#ver").hidden=false}
+function mudou(){menu();if(db&&(aba=="Sala"&&!veSala()||aba=="Off"&&pena(eu)=="banido")){aba="Recepção";ver()}else pintar();if(!$("#ver").hidden&&listaDe&&document.activeElement?.tagName!="SELECT")lista()}
+const IC={"Recepção":"M4 21V4h11v17M2 21h20M15 8h5v13M11 12v2",Fichas:"M6 3h9l4 4v14H6zM9 11h7M9 15h7",Sala:"M4 4h16v12H10l-5 4v-4H4zM12 6c3 3 3 7 0 8-3-1-3-4-1-5 0 2 2 1 1-3",Perfil:"M5 13C4 6 8 2 12 2s8 4 7 11l-3-5-8 2v3c0 5 8 5 8 0M3 22c2-6 16-6 18 0",env:"M21 3L3 10l7 3 3 8zM10 13l5-5",foto:"M3 8h4l2-3h6l2 3h4v11H3zM12 10l3 3-3 3-3-3z",banner:"M5 22V3M5 4h14l-4 4 4 5H5",fundo:"M3 20l6-9 4 5 3-3 5 7zM17 3a3 3 0 100 6 3 3 0 100-6",semfundo:"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5",salvar:"M6 3h12v18l-6-4-6 4zM9 9l2 2 4-4"};
+Object.assign(IC,{"Recepção":"M2 5q10 4 20 0M4 10h16M7 7v14M17 7v14M12 7v3",Fichas:"M7 4h13v13a3 3 0 01-3 3H6a3 3 0 01-3-3v-1h11v1a3 3 0 003 3M7 4v12M10 8h7M10 12h7",Sala:"M4 4l12 12M4 4v4M4 4h4M20 4L8 16M20 4v4M20 4h-4M5 15l4 4M19 15l-4 4M7 17l-3 3M17 17l3 3",Perfil:"M12 3a4.5 4.5 0 100 9 4.5 4.5 0 100-9M4 21c1-8 15-8 16 0",membros:"M9 5a3.5 3.5 0 100 7 3.5 3.5 0 100-7M2 20c1-7 13-7 14 0M16 5a3.5 3.5 0 010 7M18 14c2 1 3 3 4 6",fechado:"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4M12 15v3",aberto:"M6 11h12v10H6zM8 11V7a4 4 0 017.5-2M12 15v3"});
+IC.Off="M4 5h16v11H9l-5 4zM8 10h.1M12 10h.1M16 10h.1";
+IC.mic="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM6 11a6 6 0 0012 0M12 17v4M8 21h8";
+const SUB={Off:"Conversa livre, fora da história","Recepção":"Crie seu personagem",Fichas:"Envie e atualize sua ficha",Sala:"A história acontece aqui"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const CORES=["#ff3b6b","#8b5cff","#1fa8d8","#d99000","#1faa59"];
+let anexo="",ocupado=false,pronto=false,colado=true;
+document.addEventListener("load",e=>{if(colado&&e.target.matches?.("#chat img"))$("#chat").scrollTop=1e9},true);
+const cor=c=>CORES.includes(c)?c:CORES[0];
+const tema=c=>["--hot","--cy"].forEach(v=>document.documentElement.style.setProperty(v,cor(c)));
+const aviso=t=>{const a=$("#aviso");if(a)a.textContent=t};
+function menu(){$("nav").innerHTML=["Recepção","Fichas","Sala","Off","Perfil"].filter(n=>(n!="Sala"||veSala())&&(n!="Off"||pena(eu)!="banido")).map(n=>`<button class="${n==aba?"on":""}" data-a="${n}">${ic(n)}<br>${n}</button>`).join("")}
+function ver(){
+const rolagem=$("#v .perfil")?.scrollTop||0;
+menu();
+if(CH[aba]){setTimeout(()=>{const t=$("#txt");if(t&&!t.value)t.value=textos[aba]||""});$("#v").innerHTML=`<header class="cab" data-j="${{"Recepção":"迎",Fichas:"書",Sala:"戦",Off:"話"}[aba]}"><div><h2>${aba}</h2><small>${SUB[aba]}</small></div><button data-a="membros" aria-label="Ver quem está no grupo">${ic("membros")}Grupo</button></header><div id="topo" hidden></div><div id="chat"></div><p id="aviso" role="status"></p><div id="barra">${dono&&aba=="Sala"?`<label class="bt ${anexo?"on":""}" id="clip" aria-label="Anexar imagem">${ic("fundo")}<input type="file" accept="image/*" data-f="anexo" hidden></label>`:""}${aba=="Off"?`<button data-a="mic" id="mic" aria-label="Gravar ou enviar áudio">${ic("mic")}</button><input type="file" accept="audio/*" id="arqA" data-f="audio" hidden>`:""}<textarea id="txt" aria-label="Sua mensagem" maxlength="${aba=="Fichas"?20000:4000}"></textarea><button data-a="env" id="env" aria-label="Enviar">${ic("env")}</button></div>`;return pintar()}
+rasc=rasc||{nome:"",bio:"",foto:"",banner:"",papel:"",cor:CORES[0],...jog[eu]};tema(rasc.cor);
+const arquivo=(f,t,cls="chip")=>`<label class="${cls}">${t}<input type="file" accept="image/*" data-f="${f}" hidden></label>`;
+$("#v").innerHTML=`<div class="perfil" ${img(rasc.papel)}><div class="carta"><div class="banner" ${img(rasc.banner)}>${arquivo("banner",ic("banner")+"Banner")}</div><div class="av" ${img(rasc.foto)}></div>${arquivo("foto",ic("foto")+"Foto")}${arquivo("papel",ic("fundo")+"Fundo")}
+<input id="nome" maxlength="30" aria-label="Nome" placeholder="Seu nome" value="${h(rasc.nome)}"><textarea id="bio" rows="2" maxlength="300" aria-label="Sobre você" placeholder="Sobre você">${h(rasc.bio)}</textarea>
+<div>${CORES.map(c=>`<button class="cor ${c==rasc.cor?"on":""}" data-cor="${c}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div></div>
+${["narrador","membro"].includes(cargoDe(eu))?`<p>Cor do seu cargo: ${Object.keys(TONS[cargoDe(eu)]).map(n=>`<button class="chip" data-tom="${n}" style="background:${TONS[cargoDe(eu)][n]}">${rasc.tom==n?"✓ ":""}${n}</button>`).join("")}</p>`:selo(eu)}<p id="aviso" role="status"></p><button class="grande" data-a="salvar">${ic("salvar")}Salvar perfil</button><button data-a="sair">Sair da conta</button>${dono?`<p>${arquivo("fundo",ic("fundo")+"Fundo da narração")}<button class="chip" data-a="semfundo">${ic("semfundo")}Tirar fundo</button></p>`:""}</div>`;$("#v .perfil").scrollTop=rolagem}
+const LIMITE=10,ocupadas=()=>1+Object.entries(cargos).filter(([u,c])=>u!=donoId&&u!=eu&&["membro","narrador"].includes(c)).length;
+const saiu={},textos={},turnos={},mostrar={off:60,rec:60,fichas:60,msgs:60};
+let editando=null,fila=Promise.resolve(),mexeu=false,estilos="",fotos={};
+const semN=n=>String(n??"").replace(/\(\s*n\s*\)/gi,"").trim();
+const idOk=i=>/^[\w-]+$/.test(i);
+function folha(){let css="";fotos={};Object.entries(jog).forEach(([u,p],i)=>{fotos[u]=i;if(img(p.foto))css+=`#chat .f${i}{background-image:url(${p.foto})}`;if(img(p.banner))css+=`#chat .b${i}{background:linear-gradient(#0002,#000d),url(${p.banner}) center/cover}`});
+if(idOk(fundo))css+=`#chat .n .txt:not(.ci):not(.bn){background:linear-gradient(#0005,#000c),url("${urlImg(fundo)}") center/cover}`;
+if(css!=estilos)$("#fotos").textContent=estilos=css}
+function balao(m,canal){const p=jog[m.uid]||{},i=fotos[m.uid],n=canal=="msgs"&&["dono","narrador"].includes(cargoDe(m.uid)),foto=cargoDe(m.uid)=="dono"&&idOk(m.img),bn=!foto&&img(p.banner);
+const meu=m.uid==eu&&!m.antiga,acoes=(meu&&!m.audio?`<button data-ed="${h(m.id)}">Editar</button>`:"")+(meu||dono?`<button data-del="${h(m.id)}">Apagar</button>`:"");
+return`<div class="msg ${n?"n":m.uid==eu?"eu":""}"><button class="av f${i}" data-ver="${h(m.uid)}" aria-label="Ver perfil"></button><div class="txt ${foto?"ci":bn?"bn b"+i:""}" style="--c:${cor(p.cor)}"><b>${h(semN(p.nome||m.nome)||(n?"Narrador":"Jogador"))}${n?" (n)":""} ${selo(m.uid)}</b>${foto?`<img alt="Imagem da narração" src="${urlImg(m.img)}">`:""}${m.audio&&idOk(m.audio)?`<button class="chip" data-audio="${h(m.audio)}" data-u="${h(m.uid)}">▶ Ouvir áudio</button>`:""}${m.txt?`<span class="dito">${h(m.txt)}</span>`:""}${acoes?`<div class="acoes">${acoes}</div>`:""}</div></div>`}
+const visiveis=c=>todas[c].filter(m=>{const x=c=="off"&&punicao(m.uid);if(x&&(x.tipo=="banido"||x.tipo=="mudo"&&m.t>x.t))return false;return c!="msgs"||cargoDe(m.uid)||m.t<saiu[m.uid]});
+function pintar(){const canal=CH[aba];if(!canal)return;msgs=visiveis(canal);folha();
+const ult=Object.entries(turnos).filter(([u])=>["dono","narrador"].includes(cargoDe(u))).sort((a,b)=>b[1].t-a[1].t)[0];turno=ult?ult[1].vez:"";
+const t=$("#topo"),nar=ehNar();t.hidden=!(canal=="msgs"?nar:dono);
+if(dono&&canal!="msgs")t.innerHTML=`<button data-a="trava" style="width:100%">${ic(fechado[canal]?"fechado":"aberto")}${fechado[canal]?"Canal fechado. Tocar para abrir":"Canal aberto. Tocar para fechar"}</button>`;
+if(nar&&canal=="msgs"){if(!$("#vez"))t.innerHTML=`<div class="nar"><input id="nn" maxlength="30" aria-label="Nome do narrador" placeholder="Nome do narrador"><b>(n)</b></div><select id="vez" aria-label="Quem pode escrever"></select>`;const nn=$("#nn");if(document.activeElement!=nn)nn.value=jog[eu]?.nome||"";const v=$("#vez");if(document.activeElement!=v){v.innerHTML=`<option value="">Só o narrador escreve</option><option value="*">Todos os membros podem escrever</option>`+Object.entries(jog).filter(([k])=>k!=eu&&cargoDe(k)).map(([k,p])=>`<option value="${h(k)}">Só ${h(p.nome)}</option>`).join("");v.value=turno}}
+const c=$("#chat"),fim=!c.firstChild||c.scrollHeight-c.scrollTop-c.clientHeight<80;
+const ver_=msgs.slice(-mostrar[canal]),itens=[];
+if(msgs.length>ver_.length)itens.push(["mais",`<button id="mais" data-a="mais">Ver mensagens anteriores</button>`]);
+ver_.forEach(m=>itens.push([m.id,balao(m,canal)]));
+if(!msgs.length)itens.push(["vazio",`<div>${canal=="msgs"?"Nenhuma cena ainda.":"Nenhuma mensagem ainda."}</div>`]);
+const velhos=new Map([...c.children].map(e=>[e.dataset.k,e]));
+itens.forEach(([k,html],i)=>{let e=velhos.get(k);velhos.delete(k);if(!e||e._h!=html){const x=document.createElement("template");x.innerHTML=html;const novo=x.content.firstElementChild;novo.dataset.k=k;novo._h=html;if(e)e.replaceWith(novo);e=novo}if(c.children[i]!=e)c.insertBefore(e,c.children[i]||null)});
+velhos.forEach(e=>e.remove());
+colado=fim;if(fim)c.scrollTop=c.scrollHeight;
+const nome=jog[eu]?.nome,ok=!!db&&!(canal=="off"&&(pena(eu)||!dono&&!cargoDe(eu)&&!ehAdm(eu)))&&(!!editando||dono||(canal=="msgs"?nar||!!nome&&!!cargoDe(eu)&&(turno=="*"||turno==eu):!fechado[canal]));
+$("#txt").disabled=$("#env").disabled=!ok;if($("#mic")){$("#mic").disabled=!ok&&!gravador;$("#mic").classList.toggle("on",!!gravador)}
+$("#txt").placeholder=editando?"Edite e toque em enviar":canal!="msgs"?(ok?(canal=="off"?"Fale à vontade...":canal=="rec"?"Fale na recepção...":"Envie sua ficha..."):"Canal fechado"):ok?(nar?"Escreva a cena...":"Sua resposta..."):!nome?"Crie seu perfil primeiro":"Aguarde sua vez";
+aviso(estado||(canal=="off"&&pena(eu)?"Você está silenciado no Off":editando?"Editando uma mensagem":canal!="msgs"?(fechado[canal]?"Canal fechado: só leitura":"Todos podem escrever"):turno=="*"?"Todos os membros podem escrever":turno==""?"Só o narrador escreve agora":"Vez de "+(jog[turno]?.nome||"um jogador")))}
+const falha=()=>aviso("Não foi possível salvar. Verifique a conexão ou peça permissão ao dono.");
+const bytes=o=>new Blob([JSON.stringify(o)]).size;
+function mudar(canal,uid,fn){const p=fila.then(async()=>{const r=db.doc(canal+"/"+uid),s=await r.get();if(!s.exists&&s.metadata?.fromCache&&todas[canal].some(m=>m.uid==uid))throw Error("sem conexão");const antes=s.exists?[...s.data().itens||[]]:[],itens=fn([...antes]);while(itens.length>1&&bytes({itens})>200000)itens.shift();await r.set({itens});antes.filter(m=>idOk(m.audio||"-!")&&m.audio&&!itens.some(x=>x.audio==m.audio)).forEach(m=>db.doc("audio/"+uid+"/c/"+m.audio).delete().catch(()=>{}))});fila=p.catch(()=>{});return p}
+let gravador=null,semMic=false;
+const AUDIO=/^data:audio\/[\w.+-]+(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+\/=]+$/;
+async function mandarAudio(blob){if(!db||!pronto||pena(eu))return aviso("Não é possível enviar agora.");if(blob.size>185000)return aviso("Áudio grande demais.");
+try{aviso("Enviando áudio...");const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});if(!AUDIO.test(d))return aviso("Formato de áudio não aceito.");
+const id=Date.now()+"-"+Math.random().toString(36).slice(2,7);await db.doc("audio/"+eu+"/c/"+id).set({d});
+await mudar("off",eu,l=>{l.push({id,t:Date.now(),txt:"",img:"",audio:id});let n=0;return l.reverse().filter(m=>!m.audio||++n<=10).reverse()});aviso("Áudio enviado.")}catch(e){falha()}}
+async function microfone(){if(gravador)return gravador.stop();if(semMic)return $("#arqA").click();
+try{const fluxo=await navigator.mediaDevices.getUserMedia({audio:true}),partes=[],g=new MediaRecorder(fluxo,{audioBitsPerSecond:24000}),limite=setTimeout(()=>g.state!="inactive"&&g.stop(),30000);
+g.ondataavailable=e=>partes.push(e.data);g.onstop=()=>{clearTimeout(limite);fluxo.getTracks().forEach(t=>t.stop());gravador=null;pintar();if(aba=="Off")mandarAudio(new Blob(partes,{type:g.mimeType.split(";")[0]}))};
+g.start();gravador=g;pintar();aviso("Gravando... toque no microfone para enviar (máx. 30 s)")}catch(e){semMic=true;aviso("Microfone indisponível aqui. Toque de novo para escolher um áudio gravado.")}}
+async function converter(arquivo){const ac=new AudioContext();try{const a=await ac.decodeAudioData(await arquivo.arrayBuffer());if(a.duration>20)return aviso("Escolha um áudio de até 20 segundos.");
+const o=new OfflineAudioContext(1,Math.ceil(a.duration*8000),8000),src=o.createBufferSource();src.buffer=a;src.connect(o.destination);src.start();const x=(await o.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+x.length));
+const txt=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));txt(0,"RIFF");v.setUint32(4,36+x.length,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);txt(36,"data");v.setUint32(40,x.length,true);
+x.forEach((y,i)=>v.setUint8(44+i,Math.max(0,Math.min(255,128+y*127))));await mandarAudio(new Blob([v],{type:"audio/wav"}))}catch(e){aviso("Não consegui usar esse áudio.")}finally{ac.close()}}
+const perfilSalvo=()=>({nome:"",bio:"",foto:"",banner:"",papel:"",cor:CORES[0],...jog[eu]});
+document.addEventListener("click",async ev=>{
+const el=ev.target,d=el.dataset;
+if(el.id=="ver"||d.a=="fechar")return $("#ver").hidden=true;
+if(el.id=="clip"&&anexo){ev.preventDefault();anexo="";el.classList.remove("on");return aviso("Imagem retirada.")}
+if(d.ver!=null){listaDe="";const p=jog[d.ver]||{};$("#ver").innerHTML=`<div class="perfil carta" style="--c:${cor(p.cor)};background-image:linear-gradient(#000c,#000c)"><div class="banner" ${img(p.banner)}></div><div class="av" ${img(p.foto)}></div><h3>${h(semN(p.nome)||"Sem perfil")}</h3>${selo(d.ver)}<p>${h(p.bio)}</p><button data-a="fechar">Fechar</button></div>`;if(img(p.papel))$("#ver .carta").style.backgroundImage=`linear-gradient(#0009,#000c),url(${p.papel})`;return $("#ver").hidden=false}
+if(d.cor){rasc.cor=d.cor;mexeu=true;return ver()}
+if(d.tom){rasc.tom=d.tom;mexeu=true;return ver()}
+const canal=CH[aba];
+if(d.adm){const u=d.adm;try{await db.doc("adms/"+u).set({a:!ehAdm(u),t:Date.now()})}catch(e){falha()}return}
+if(d.alvo){if(!possoPunir(d.alvo))return;try{await db.doc("mod/"+eu).set({alvos:{...mods[eu],[d.alvo]:{tipo:d.pena,t:Date.now()}}})}catch(e){falha()}return}
+if(d.audio){try{const s=await db.doc("audio/"+d.u+"/c/"+d.audio).get(),src=s.exists?s.data().d:"";if(!AUDIO.test(src))return aviso("Áudio indisponível.");const a=document.createElement("audio");a.controls=true;a.src=src;a.style.width="100%";el.replaceWith(a);a.play().catch(()=>{})}catch(e){aviso("Não consegui carregar o áudio.")}return}
+if(d.ed){const m=todas[canal].find(x=>x.id==d.ed);if(!m)return;editando={canal,id:m.id};const t=$("#txt");t.value=textos[aba]=m.txt;pintar();return t.focus()}
+if(d.del){if(el.textContent!="Confirmar?"){el.textContent="Confirmar?";return}
+const m=todas[canal].find(x=>x.id==d.del);if(!m)return;
+try{if(m.antiga)await db.doc(canal+"/"+m.id).delete();else await mudar(canal,m.uid,l=>l.filter(x=>x.id!=m.id));if(editando?.id==m.id){editando=null;$("#txt").value=textos[aba]="";pintar()}}catch(e){falha()}return}
+const a=d.a;if(!a)return;
+if(a=="mic")return microfone();
+if(a=="sair")return firebase.auth().signOut().then(()=>location.reload());
+if(a=="membros"){listaDe=aba;return lista()}
+if(a=="mais"){const c=$("#chat"),resto=c.scrollHeight-c.scrollTop;mostrar[canal]+=60;pintar();c.scrollTop=c.scrollHeight-resto;return}
+if(CH[a]||a=="Perfil"){if(editando){textos[aba]="";editando=null}aba=a;if(gravador)gravador.stop();if(!mexeu)rasc=null;return ver()}
+if(!db)return aviso("Entre com sua conta Google.");
+if((a=="salvar"||a=="env")&&!pronto)return aviso("Ainda carregando, tente de novo.");
+try{
+if(a=="salvar"){rasc.nome=semN(rasc.nome);if(!rasc.nome)return aviso("Escolha um nome.");await db.doc("jog/"+eu).set(rasc);mexeu=false;aviso("Perfil salvo.")}
+if(a=="trava")await db.doc("sala/canais").set({...fechado,[canal]:!fechado[canal]});
+if(a=="semfundo"){await db.doc("sala/fundo").set({id:""});aviso("Foto de fundo retirada.")}
+if(a=="env"){if(ocupado)return aviso("Espere a imagem terminar de enviar.");const t=$("#txt"),txt=t.value.trim(),ed=editando,foto=!ed&&dono&&canal=="msgs"?anexo:"";if(!txt&&!foto)return;
+t.value=textos[aba]="";editando=null;if(foto){anexo="";$("#clip")?.classList.remove("on")}
+const id=Date.now()+"-"+Math.random().toString(36).slice(2,7);
+try{await mudar(canal,eu,l=>ed?l.map(x=>x.id==ed.id?{...x,txt}:x):[...l,{id,t:Date.now(),txt,img:foto}])}catch(e){t.value=textos[aba]=txt;editando=ed;if(foto)anexo=foto;throw e}pintar()}
+}catch(e){falha()}});
+document.addEventListener("input",ev=>{const i=ev.target.id;if(i=="txt")textos[aba]=ev.target.value;if(rasc&&(i=="nome"||i=="bio")){rasc[i]=ev.target.value;mexeu=true}});
+document.addEventListener("change",async ev=>{const el=ev.target;
+if(el.dataset.u&&el.value!="nenhum"&&!cargoDe(el.dataset.u)&&ocupadas()>=LIMITE){el.value="nenhum";el.blur();$("#vagas").textContent="Grupo cheio: "+LIMITE+" pessoas. Remova alguém antes de adicionar.";return}
+if(el.dataset.u)return db.doc("cargos/"+el.dataset.u).set({c:el.value,t:Date.now()}).then(()=>{el.blur();lista()},falha);
+if(el.id=="nn"){const nome=semN(el.value);if(!nome)return;return db.doc("jog/"+eu).set({...perfilSalvo(),nome}).then(()=>aviso("Nome do narrador salvo."),falha)}
+if(el.id=="vez")return db.doc("turnos/"+eu).set({vez:el.value,t:Date.now()}).catch(falha);
+const k=el.dataset.f,f=el.files?.[0];if(!k||!f)return;
+el.value="";if(k=="audio")return converter(f);if(k=="anexo")ocupado=true;
+try{const m=await createImageBitmap(f),W={foto:160,banner:480,papel:480,fundo:1080,anexo:1080}[k],c=document.createElement("canvas");
+let w=m.width,y=m.height;if(k=="foto")w=y=Math.min(w,y);if(k=="banner"){y=Math.min(y,w/3);w=Math.min(w,y*3)}
+const z=Math.min(1,W/Math.max(w,y));c.width=w*z;c.height=y*z;c.getContext("2d").drawImage(m,(m.width-w)/2,(m.height-y)/2,w,y,0,0,c.width,c.height);
+if(k=="fundo"||k=="anexo"){if(!arq)return aviso("Envio de foto indisponível aqui.");aviso("Enviando...");const up=await arq.upload(await new Promise(r=>c.toBlob(r,"image/jpeg",.82)));if(k=="anexo"){anexo=up.id;$("#clip")?.classList.add("on");aviso("Imagem anexada. Toque em enviar.")}else{await db.doc("sala/fundo").set({id:up.id});aviso("Foto de fundo trocada.")}}
+else{rasc[k]=c.toDataURL("image/jpeg",.7);mexeu=true;ver();aviso("Toque em Salvar perfil.")}
+}catch(e){aviso("Não consegui usar essa foto. Tente outra.")}finally{if(k=="anexo")ocupado=false}});
+(async()=>{const u=await window.claude?.use("user");db=await window.claude?.use("db");eu=u&&await u.id();
+if(!db||!eu){db=null;estado="Entre com sua conta Google.";return pintar()}
+dono=await u.isOwner();estado="";if(dono)arq=await window.claude.use("assets");
+const erro=()=>{estado="Conexão perdida. Reabra o app.";pintar()};
+db.doc("sala/fundo").onSnapshot(s=>{fundo=s.exists?s.data().id:"";pintar()},erro);
+db.collection("turnos").onSnapshot(s=>{for(const k in turnos)delete turnos[k];s.docs.forEach(d=>turnos[d.id]=d.data());pintar()},erro);
+db.collection("jog").onSnapshot(s=>{jog={};s.docs.forEach(d=>jog[d.id]=d.data());if(jog[eu]&&aba!="Perfil")tema(jog[eu].cor);const novo=!pronto;pronto=true;if(novo&&mexeu&&rasc)Object.entries(jog[eu]||{}).forEach(([k,v])=>{if(!rasc[k])rasc[k]=v});if(aba=="Perfil"&&novo){if(!mexeu)rasc=null;ver()}pintar()},erro);
+db.doc("sala/canais").onSnapshot(s=>{fechado=s.exists?s.data():{};pintar()},erro);
+db.doc("gente/"+eu).set({t:Date.now()}).catch(()=>{});if(dono)db.doc("sala/dono").set({uid:eu}).catch(()=>{});
+db.doc("sala/dono").onSnapshot(s=>{donoId=s.exists?s.data().uid:"";mudou()},erro);
+db.collection("gente").onSnapshot(s=>{gente={};s.docs.forEach(d=>gente[d.id]=1);mudou()},erro);
+db.collection("cargos").onSnapshot(s=>{cargos={};s.docs.forEach(d=>{cargos[d.id]=d.data().c;saiu[d.id]=d.data().t});mudou()},erro);
+db.collection("adms").onSnapshot(s=>{s.docs.forEach(d=>adms[d.id]=d.data());mudou()},erro);
+db.collection("mod").onSnapshot(s=>{s.docs.forEach(d=>mods[d.id]=d.data().alvos);mudou()},erro);
+Object.values(CH).forEach(n=>db.collection(n).onSnapshot(s=>{todas[n]=s.docs.flatMap(d=>{const x=d.data();return Array.isArray(x.itens)?x.itens.map(m=>({...m,uid:d.id})):/^\d+-/.test(d.id)?[{...x,id:d.id,antiga:true}]:[]}).sort((a,b)=>a.t-b.t);mudou()},erro));
+ver()})();
+ver();
+</script></body></html>
