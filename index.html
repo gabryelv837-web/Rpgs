@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Forja de Animes</title>
+<title>RPGs da Eri</title>
 <meta name="claude:search" content="Criador de RPGs narrativos de anime em português. Sala de narração online com perfis, foto e banner; o narrador escreve a cena e libera quem responde.">
 <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -111,8 +111,22 @@ button,.bt{transition:transform .1s}button:active,.bt:active{transform:scale(.94
 #ver .msg .txt{min-width:0}
 select{border-radius:20px}.chip{font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ajuda{margin:8px auto 0;display:block;font-size:13px;border-radius:20px;padding:4px 14px}
+.guia{max-height:86vh;overflow:auto;width:100%;max-width:400px;text-align:left;line-height:1.45;background:var(--card);padding:0 14px!important}
+.guia header{margin:0 -14px;padding:22px 16px 16px;text-align:center;background:radial-gradient(#ffffff22 1px,transparent 1.6px) 0 0/10px 10px,linear-gradient(135deg,var(--hot),#1a0b14 75%)}
+.guia h3{margin:0;font:30px 'Reggae One',sans-serif;text-shadow:3px 3px 0 #000}
+.guia h4{margin:22px 0 10px;font:19px 'Reggae One',sans-serif;border-bottom:2px solid var(--hot);padding-bottom:4px}
+.guia ol,.guia ul{margin:0;padding:0}.guia ol li{display:flex;gap:12px;margin-bottom:12px;list-style:none}
+.guia ol b{flex:0 0 32px;height:32px;display:grid;place-items:center;background:var(--hot);color:#000;border-radius:9px;transform:rotate(-5deg);font-size:17px}
+.guia strong,.guia li span,.guia section span{display:block}.guia li span,.guia section span,.guia .papel span{color:#c4c4ce;font-size:14px}
+.guia section{display:flex;gap:12px;padding:12px;margin-bottom:10px;background:#ffffff0a;border:1px solid #ffffff1c;border-radius:12px}
+.guia i{font:normal 34px/1.1 'Reggae One',serif;color:var(--hot)}
+.guia em{display:inline-block;margin-top:6px;font-size:12px;font-style:normal;background:#000a;padding:2px 9px;border-radius:20px}
+.guia .papel{display:flex;gap:10px;align-items:center;margin:0 0 8px}.guia u{flex:0 0 82px;text-align:center;text-decoration:none;color:#000;font-weight:700;font-size:13px;border-radius:20px;padding:3px 0}
+.guia ul{padding-left:18px;font-size:14px;color:#c4c4ce}
+.guia footer{position:sticky;bottom:0;padding:10px 4px 16px;background:linear-gradient(transparent,var(--card) 35%)}.guia footer button{width:100%}
 </style><style id="fotos"></style></head><body><main><div id="v"></div><nav></nav></main><div id="ver" hidden></div>
-<div id="entrar" style="position:fixed;inset:0;z-index:50;background:#050507;display:grid;place-content:center;text-align:center;gap:16px;padding:24px"><h1 style="font-family:'Reggae One',serif;margin:0">Forja de Animes</h1><button id="google" class="grande">Entrar com Google</button><p id="erroLogin"></p></div>
+<div id="entrar" style="position:fixed;inset:0;z-index:50;background:#050507;display:grid;place-content:center;text-align:center;gap:16px;padding:24px"><h1 style="font-family:'Reggae One',serif;margin:0">RPGs da Eri</h1><button id="google" class="grande">Entrar com Google</button><p id="erroLogin"></p></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -145,7 +159,7 @@ let fechado={},temFicha=false,cargos={},gente={},donoId="",listaDe="";
 const TONS={dono:{ouro:"#e0a800"},narrador:{preto:"#000",rosa:"#e8468f"},membro:{azul:"#2563eb",marrom:"#7c4a2a"}},NOMES={dono:"Dono",narrador:"Narrador",membro:"Membro"};
 const cargoDe=u=>!u?"":dono&&u==eu||u==donoId?"dono":["narrador","membro"].includes(cargos[u])?cargos[u]:"";
 const ehNar=()=>["dono","narrador"].includes(cargoDe(eu));
-const veSala=()=>ehNar()||cargoDe(eu)=="membro";
+const veSala=()=>ehNar()||cargoDe(eu)=="membro"||cargos[eu]!="nenhum"&&todas.fichas.some(m=>m.uid==eu);
 const seloCargo=u=>{const c=cargoDe(u),t=TONS[c];return t?`<span class="cg" style="background:${t[jog[u]?.tom]||Object.values(t)[0]};color:${c=="dono"?"#000":"#fff"}">${NOMES[c]}</span>`:""};
 const adms={},mods={};
 const ehAdm=u=>!!u&&!!adms[u]?.a;
@@ -175,7 +189,7 @@ function menu(){$("nav").innerHTML=["Recepção","Fichas","Sala","Off","Perfil"]
 function ver(){
 const rolagem=$("#v .perfil")?.scrollTop||0;
 menu();
-if(CH[aba]){setTimeout(()=>{const t=$("#txt");if(t&&!t.value)t.value=textos[aba]||""});$("#v").innerHTML=`<header class="cab" data-j="${{"Recepção":"迎",Fichas:"書",Sala:"戦",Off:"話"}[aba]}"><div><h2>${aba}</h2><small>${SUB[aba]}</small></div><button data-a="membros" aria-label="Ver quem está no grupo">${ic("membros")}Grupo</button></header><div id="topo" hidden></div><div id="chat"></div><p id="aviso" role="status"></p><div id="barra">${dono&&aba=="Sala"?`<label class="bt ${anexo?"on":""}" id="clip" aria-label="Anexar imagem">${ic("fundo")}<input type="file" accept="image/*" data-f="anexo" hidden></label>`:""}${aba=="Off"?`<button data-a="mic" id="mic" aria-label="Gravar ou enviar áudio">${ic("mic")}</button><input type="file" accept="audio/*" id="arqA" data-f="audio" hidden>`:""}<textarea id="txt" aria-label="Sua mensagem" maxlength="${aba=="Fichas"?20000:4000}"></textarea><button data-a="env" id="env" aria-label="Enviar">${ic("env")}</button></div>`;return pintar()}
+if(CH[aba]){setTimeout(()=>{const t=$("#txt");if(t&&!t.value)t.value=textos[aba]||""});$("#v").innerHTML=`<header class="cab" data-j="${{"Recepção":"迎",Fichas:"書",Sala:"戦",Off:"話"}[aba]}"><div><h2>${aba}</h2><small>${SUB[aba]}</small></div><button data-a="membros" aria-label="Ver quem está no grupo">${ic("membros")}Grupo</button></header><button data-a="ajuda" class="ajuda">❓ Como funciona</button><div id="topo" hidden></div><div id="chat"></div><p id="aviso" role="status"></p><div id="barra">${dono&&aba=="Sala"?`<label class="bt ${anexo?"on":""}" id="clip" aria-label="Anexar imagem">${ic("fundo")}<input type="file" accept="image/*" data-f="anexo" hidden></label>`:""}${aba=="Off"?`<button data-a="mic" id="mic" aria-label="Gravar ou enviar áudio">${ic("mic")}</button><input type="file" accept="audio/*" id="arqA" data-f="audio" hidden>`:""}<textarea id="txt" aria-label="Sua mensagem" maxlength="${aba=="Fichas"?20000:4000}"></textarea><button data-a="env" id="env" aria-label="Enviar">${ic("env")}</button></div>`;return pintar()}
 rasc=rasc||{nome:"",bio:"",foto:"",banner:"",papel:"",cor:CORES[0],...jog[eu]};tema(rasc.cor);
 const arquivo=(f,t,cls="chip")=>`<label class="${cls}">${t}<input type="file" accept="image/*" data-f="${f}" hidden></label>`;
 $("#v").innerHTML=`<div class="perfil" ${img(rasc.papel)}><div class="carta"><div class="banner" ${img(rasc.banner)}>${arquivo("banner",ic("banner")+"Banner")}</div><div class="av" ${img(rasc.foto)}></div>${arquivo("foto",ic("foto")+"Foto")}${arquivo("papel",ic("fundo")+"Fundo")}
@@ -210,8 +224,8 @@ velhos.forEach(e=>e.remove());
 colado=fim;if(fim)c.scrollTop=c.scrollHeight;
 const nome=jog[eu]?.nome,ok=!!db&&!(canal=="off"&&(pena(eu)||!dono&&!cargoDe(eu)&&!ehAdm(eu)))&&(!!editando||dono||(canal=="msgs"?nar||!!nome&&!!cargoDe(eu)&&(turno=="*"||turno==eu):!fechado[canal]));
 $("#txt").disabled=$("#env").disabled=!ok;if($("#mic")){$("#mic").disabled=!ok&&!gravador;$("#mic").classList.toggle("on",!!gravador)}
-$("#txt").placeholder=editando?"Edite e toque em enviar":canal!="msgs"?(ok?(canal=="off"?"Fale à vontade...":canal=="rec"?"Fale na recepção...":"Envie sua ficha..."):"Canal fechado"):ok?(nar?"Escreva a cena...":"Sua resposta..."):!nome?"Crie seu perfil primeiro":"Aguarde sua vez";
-aviso(estado||(canal=="off"&&pena(eu)?"Você está silenciado no Off":editando?"Editando uma mensagem":canal!="msgs"?(fechado[canal]?"Canal fechado: só leitura":"Todos podem escrever"):turno=="*"?"Todos os membros podem escrever":turno==""?"Só o narrador escreve agora":"Vez de "+(jog[turno]?.nome||"um jogador")))}
+$("#txt").placeholder=canal=="msgs"&&!dono&&!cargoDe(eu)?"Só leitura por enquanto":canal=="off"&&!pena(eu)&&semCargo()?"Aguarde sua aprovação":editando?"Edite e toque em enviar":canal!="msgs"?(ok?(canal=="off"?"Fale à vontade...":canal=="rec"?"Fale na recepção...":"Envie sua ficha..."):"Canal fechado"):ok?(nar?"Escreva a cena...":"Sua resposta..."):!nome?"Crie seu perfil primeiro":"Aguarde sua vez";
+aviso(estado||(canal=="msgs"&&!dono&&!cargoDe(eu)?"Você pode ler. Para jogar, espere a aprovação":canal=="off"&&!pena(eu)&&semCargo()?"O Off abre depois que o dono aprovar você":!jog[eu]?.nome&&!dono?"Primeiro passo: crie seu perfil na aba Perfil":canal=="off"&&pena(eu)?"Você está silenciado no Off":editando?"Editando uma mensagem":canal!="msgs"?(fechado[canal]?"Canal fechado: só leitura":"Todos podem escrever"):turno=="*"?"Todos os membros podem escrever":turno==""?"Só o narrador escreve agora":"Vez de "+(jog[turno]?.nome||"um jogador")))}
 const falha=()=>aviso("Não foi possível salvar. Verifique a conexão ou peça permissão ao dono.");
 const bytes=o=>new Blob([JSON.stringify(o)]).size;
 function mudar(canal,uid,fn){const p=fila.then(async()=>{const r=db.doc(canal+"/"+uid),s=await r.get();if(!s.exists&&s.metadata?.fromCache&&todas[canal].some(m=>m.uid==uid))throw Error("sem conexão");const antes=s.exists?[...s.data().itens||[]]:[],itens=fn([...antes]);while(itens.length>1&&bytes({itens})>200000)itens.shift();await r.set({itens});antes.filter(m=>idOk(m.audio||"-!")&&m.audio&&!itens.some(x=>x.audio==m.audio)).forEach(m=>db.doc("audio/"+uid+"/c/"+m.audio).delete().catch(()=>{}))});fila=p.catch(()=>{});return p}
@@ -229,6 +243,17 @@ async function converter(arquivo){const ac=new AudioContext();try{const a=await 
 const o=new OfflineAudioContext(1,Math.ceil(a.duration*8000),8000),src=o.createBufferSource();src.buffer=a;src.connect(o.destination);src.start();const x=(await o.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+x.length));
 const txt=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));txt(0,"RIFF");v.setUint32(4,36+x.length,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);txt(36,"data");v.setUint32(40,x.length,true);
 x.forEach((y,i)=>v.setUint8(44+i,Math.max(0,Math.min(255,128+y*127))));await mandarAudio(new Blob([v],{type:"audio/wav"}))}catch(e){aviso("Não consegui usar esse áudio.")}finally{ac.close()}}
+const passo=(n,t,x)=>`<li><b>${n}</b><div><strong>${t}</strong><span>${x}</span></div></li>`;
+const cartao=(k,t,x,quem)=>`<section><i>${k}</i><div><strong>${t}</strong><span>${x}</span><em>${quem}</em></div></section>`;
+const papel=(cor,t,x)=>`<p class="papel"><u style="background:${cor}">${t}</u><span>${x}</span></p>`;
+function ajuda(){listaDe="";$("#ver").innerHTML=`<div class="guia">
+<header><h3>Bem-vindo!</h3><span>Tudo para começar a jogar</span></header>
+<h4>Comece por aqui</h4><ol>${passo(1,"Crie seu perfil","Aba Perfil: escolha o nome e toque em Salvar.")}${passo(2,"Diga oi","Se apresente na Recepção.")}${passo(3,"Envie sua ficha","Em Fichas. Isso libera a leitura da Sala.")}${passo(4,"Espere a aprovação","Com o cargo de Membro, você começa a jogar.")}</ol>
+<h4>Os canais</h4>${cartao("迎","Recepção","Chegada, apresentações e dúvidas.","Todos")}${cartao("書","Fichas","Nome, aparência, história, poderes e fraquezas do personagem.","Todos")}${cartao("戦","Sala","A história. O aviso perto da caixa de texto diz de quem é a vez.","Ler: após a ficha · Escrever: Membro")}${cartao("話","Off","Papo livre fora da história, com áudio.","Membro, Narrador ou ADM")}
+<h4>Quem é quem</h4>${papel("#ffc83d","Dono","Aprova pessoas e dá cargos no botão Grupo.")}${papel("#ff3b6b","Narrador","Conta a história e decide quem escreve.")}${papel("#4da3ff","Membro","Joga na Sala.")}${papel("#1faa59","ADM","Cuida do Off: silencia ou bane.")}
+<h4>Dicas</h4><ul><li>Toque na foto de alguém para ver o perfil.</li><li>Você pode editar e apagar suas mensagens.</li><li>Abra o site no Chrome ou Safari.</li></ul>
+<footer><button class="grande" data-a="fechar">Bora jogar!</button></footer></div>`;$("#ver").hidden=false}
+const semCargo=()=>!dono&&!cargoDe(eu)&&!ehAdm(eu);
 const perfilSalvo=()=>({nome:"",bio:"",foto:"",banner:"",papel:"",cor:CORES[0],...jog[eu]});
 document.addEventListener("click",async ev=>{
 const el=ev.target,d=el.dataset;
@@ -248,6 +273,7 @@ try{if(m.antiga)await db.doc(canal+"/"+m.id).delete();else await mudar(canal,m.u
 const a=d.a;if(!a)return;
 if(a=="mic")return microfone();
 if(a=="sair")return firebase.auth().signOut().then(()=>location.reload());
+if(a=="ajuda")return ajuda();
 if(a=="membros"){listaDe=aba;return lista()}
 if(a=="mais"){const c=$("#chat"),resto=c.scrollHeight-c.scrollTop;mostrar[canal]+=60;pintar();c.scrollTop=c.scrollHeight-resto;return}
 if(CH[a]||a=="Perfil"){if(editando){textos[aba]="";editando=null}aba=a;if(gravador)gravador.stop();if(!mexeu)rasc=null;return ver()}
@@ -278,7 +304,7 @@ else{rasc[k]=c.toDataURL("image/jpeg",.7);mexeu=true;ver();aviso("Toque em Salva
 }catch(e){aviso("Não consegui usar essa foto. Tente outra.")}finally{if(k=="anexo")ocupado=false}});
 (async()=>{const u=await window.claude?.use("user");db=await window.claude?.use("db");eu=u&&await u.id();
 if(!db||!eu){db=null;estado="Entre com sua conta Google.";return pintar()}
-dono=await u.isOwner();estado="";if(dono)arq=await window.claude.use("assets");
+dono=await u.isOwner();estado="";try{if(!localStorage.getItem("guia")){ajuda();localStorage.setItem("guia","1")}}catch(e){}if(dono)arq=await window.claude.use("assets");
 const erro=()=>{estado="Conexão perdida. Reabra o app.";pintar()};
 db.doc("sala/fundo").onSnapshot(s=>{fundo=s.exists?s.data().id:"";pintar()},erro);
 db.collection("turnos").onSnapshot(s=>{for(const k in turnos)delete turnos[k];s.docs.forEach(d=>turnos[d.id]=d.data());pintar()},erro);
