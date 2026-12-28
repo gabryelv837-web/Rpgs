@@ -236,6 +236,7 @@ const novoId=()=>Date.now()+"-"+Math.random().toString(36).slice(2,9);
 async function enviar(canal,id,txt,foto="",audio=""){await msgRef(canal,id).set({uid:eu,t:TS(),txt,img:foto,audio});if(canal!="fichas"&&MARCA.test(txt))empurrar(canal,id);if(canal=="fichas"&&!dono)await db.doc("temficha/"+eu).set({id})}
 async function apagar(canal,m){await msgRef(canal,m.id).delete();if(m.audio&&idOk(m.audio))await db.doc("audio/"+m.uid+"/c/"+m.audio).delete().catch(()=>{});
 if(canal=="fichas"&&m.uid==eu){const r=await loja.collection("m_fichas").where("uid","==",eu).limit(1).get();if(r.empty)await db.doc("temficha/"+eu).delete()}}
+const FICHA="▰ֹ▰︬                                           ▰ֹ▰\n*❲ 花 ❳𝆬*            ꥈ𓂃ׁ◍۫۫۫𝆯۫۫۫◍ׁ𓂃ꥈ.            *❲ 金 ❳𝆬*\n            *柔術 𝐅𝗂𝖼𝗁𝖺 — 𝗥𝗣𝗚.*\n         ━━━━━━━━\n ━━̸ *𝐍ome:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n ━━̸ *𝐀parência:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄nergia 𝐀maldiçoada:*\n╌᜔╌̷̸𝆬┄ׅ┄\n━━̸ *𝐈dade:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐓écnica 𝐈nata:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄spécie:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐎bjetivo:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐇istória:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐂lã:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐆ênero:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐀finidade:*\n╌᜔╌̷̸𝆬┄ׅ┄  \n\n「 • • • 」\n• _*𝐈nformações*\n_╼¬ 𝐍ome:\n_╼¬ 𝐔ltimos 4 dígitos do número: \n_╼¬ 𝐃isponibilidade:";
 const podeMarcar=()=>ehNar()||ehAdm(eu),MARCA=/@everyone/i,avisados=new Set();
 let desde=Date.now();try{desde=Number(localStorage.getItem("visto"))||desde}catch(e){}
 function avisar(n){const canal=Object.keys(CH).find(k=>CH[k]==n);try{localStorage.setItem("visto",Date.now())}catch(e){}
@@ -326,7 +327,7 @@ try{
 if(a=="salvar"){rasc.nome=semN(rasc.nome);if(!rasc.nome)return aviso("Escolha um nome.");await db.doc("jog/"+eu).set(rasc);mexeu=false;aviso("Perfil salvo.")}
 if(a=="trava")await db.doc("sala/canais").set({...fechado,[canal]:!fechado[canal]});
 if(a=="semfundo"){await db.doc("sala/fundo").set({id:""});aviso("Foto de fundo retirada.")}
-if(a=="env"){if(ocupado)return aviso("Espere a imagem terminar de enviar.");const t=$("#txt"),txt=t.value.trim(),ed=editando,foto=!ed&&dono&&canal=="msgs"?anexo:"";if(!txt&&!foto)return;if(canal!="fichas"&&MARCA.test(txt)&&!podeMarcar())return aviso("Só o Dono, Narrador ou ADM podem usar @everyone.");
+if(a=="env"){if(ocupado)return aviso("Espere a imagem terminar de enviar.");const t=$("#txt"),txt=canal=="rec"&&!editando&&t.value.trim().toLowerCase()=="-ficha"?FICHA:t.value.trim(),ed=editando,foto=!ed&&dono&&canal=="msgs"?anexo:"";if(!txt&&!foto)return;if(canal!="fichas"&&MARCA.test(txt)&&!podeMarcar())return aviso("Só o Dono, Narrador ou ADM podem usar @everyone.");
 t.value=textos[aba]="";editando=null;if(foto){anexo="";$("#clip")?.classList.remove("on")}
 try{if(ed)await msgRef(canal,ed.id).update({txt});else await enviar(canal,novoId(),txt,foto)}catch(e){t.value=textos[aba]=txt;editando=ed;if(foto)anexo=foto;throw e}pintar()}
 }catch(e){falha()}});
