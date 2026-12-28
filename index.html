@@ -125,7 +125,9 @@ select{border-radius:20px}.chip{font-weight:700}
 .guia .papel{display:flex;gap:10px;align-items:center;margin:0 0 8px}.guia u{flex:0 0 82px;text-align:center;text-decoration:none;color:#000;font-weight:700;font-size:13px;border-radius:20px;padding:3px 0}
 .guia ul{padding-left:18px;font-size:14px;color:#c4c4ce}
 .guia footer{position:sticky;bottom:0;padding:10px 4px 16px;background:linear-gradient(transparent,var(--card) 35%)}.guia footer button{width:100%}
-</style><style id="fotos"></style></head><body><main><div id="v"></div><nav></nav></main><div id="ver" hidden></div>
+#toast{position:fixed;z-index:40;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:620px;margin:auto;background:var(--hot);color:#fff;font-weight:700;text-align:left}#toast[hidden]{display:none}
+mark{background:var(--hot);color:#fff;border-radius:8px;padding:0 5px;font-weight:700}
+</style><style id="fotos"></style></head><body><main><div id="v"></div><nav></nav></main><div id="ver" hidden></div><button id="toast" hidden></button>
 <div id="entrar" style="position:fixed;inset:0;z-index:50;background:#050507;display:grid;place-content:center;text-align:center;gap:16px;padding:24px"><h1 style="font-family:'Reggae One',serif;margin:0">RPGs da Eri</h1><button id="google" class="grande">Entrar com Google</button><p id="erroLogin"></p></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -133,7 +135,6 @@ select{border-radius:20px}.chip{font-weight:700}
 <script>
 /* ====== PREENCHA AQUI ====== */
 const CONFIG={apiKey:"AIzaSyCdnOdw1F1m-2cpGecwTo2oCZW9VOQEnbQ",authDomain:"rpgs-ad01a.firebaseapp.com",projectId:"rpgs-ad01a",appId:"1:41515210375:web:7480a7d2b446349f950a22"};
-const EMAIL_DONO="victofreitas788@gmail.com";
 /* =========================== */
 (()=>{const q=i=>document.getElementById(i),diz=t=>q("erroLogin").textContent=t;
 if(CONFIG.apiKey=="COLE_AQUI")return diz("Falta colar a configuração do Firebase no index.html.");
@@ -146,7 +147,8 @@ const db={doc:p=>{const r=fs.doc(p);return{get:async()=>doc_(await r.get()),set:
 const imgs={};
 window.urlImg=id=>{if(imgs[id]===undefined){imgs[id]="";fs.doc("imgs/"+id).get().then(s=>{const d=s.exists?s.data().d:"";if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d)){imgs[id]=d;pintar()}}).catch(()=>delete imgs[id])}return imgs[id]};
 const assets={upload:async blob=>{const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)}),id=fs.collection("imgs").doc().id;await fs.doc("imgs/"+id).set({d});return{id}}};
-window.claude={use:async n=>{const u=await logado;return n=="db"?db:n=="assets"?assets:{id:async()=>u.uid,isOwner:async()=>u.email==EMAIL_DONO&&u.emailVerified}}};
+window.loja=fs;
+window.claude={use:async n=>{const u=await logado;return n=="db"?db:n=="assets"?assets:{id:async()=>u.uid,isOwner:()=>fs.doc("sala/dono").set({uid:u.uid}).then(()=>true,()=>false)}}};
 })();
 </script>
 <script>
@@ -161,13 +163,13 @@ const cargoDe=u=>!u?"":dono&&u==eu||u==donoId?"dono":["narrador","membro"].inclu
 const ehNar=()=>["dono","narrador"].includes(cargoDe(eu));
 const veSala=()=>ehNar()||cargoDe(eu)=="membro"||cargos[eu]!="nenhum"&&todas.fichas.some(m=>m.uid==eu);
 const seloCargo=u=>{const c=cargoDe(u),t=TONS[c];return t?`<span class="cg" style="background:${t[jog[u]?.tom]||Object.values(t)[0]};color:${c=="dono"?"#000":"#fff"}">${NOMES[c]}</span>`:""};
-const adms={},mods={};
+const adms={},penas={};let vez="";
 const ehAdm=u=>!!u&&!!adms[u]?.a;
 const ehMod=u=>!!u&&(u==donoId||dono&&u==eu||ehAdm(u));
 const selo=u=>seloCargo(u)+(ehAdm(u)?' <span class="cg" style="background:#1faa59;color:#000">ADM</span>':"");
-function punicao(u){if(!u||u==donoId||dono&&u==eu)return null;const o=mods[donoId]?.[u];if(o?.tipo)return o;let r=null;for(const[a,alvos]of Object.entries(mods)){const x=alvos?.[u];if(x&&(a==donoId||ehAdm(a)||x.t<adms[a]?.t)&&(!r||x.t>r.t))r=x}return r}
+function punicao(u){if(!u||u==donoId||dono&&u==eu)return null;return penas[u]?.tipo?penas[u]:null}
 const pena=u=>punicao(u)?.tipo||"";
-const possoPunir=u=>u!=eu&&u!=donoId&&ehMod(eu)&&(dono||!ehAdm(u)&&!mods[donoId]?.[u]?.tipo);
+const possoPunir=u=>u!=eu&&u!=donoId&&ehMod(eu)&&(dono||!ehAdm(u)&&!(penas[u]?.tipo&&penas[u].por==donoId));
 function botoes(u){let r="";if(dono&&u!=eu)r+=`<button class="chip" data-adm="${h(u)}">${ehAdm(u)?"Tirar ADM":"Tornar ADM"}</button>`;
 if(listaDe=="Off"&&possoPunir(u)){const t=pena(u);r+=`<button class="chip" data-pena="${t=="mudo"?"":"mudo"}" data-alvo="${h(u)}">${t=="mudo"?"Tirar silêncio":"Silenciar"}</button><button class="chip" data-pena="${t=="banido"?"":"banido"}" data-alvo="${h(u)}">${t=="banido"?"Desbanir":"Banir"}</button>`}return r?`<div>${r}</div>`:""}
 function lista(){const ids=[...new Set([...Object.keys(gente),...Object.keys(jog),...Object.values(todas).flat().map(m=>m.uid)])].filter(u=>listaDe!="Sala"||["dono","narrador","membro"].includes(cargoDe(u)));
@@ -189,7 +191,7 @@ function menu(){$("nav").innerHTML=["Recepção","Fichas","Sala","Off","Perfil"]
 function ver(){
 const rolagem=$("#v .perfil")?.scrollTop||0;
 menu();
-if(CH[aba]){setTimeout(()=>{const t=$("#txt");if(t&&!t.value)t.value=textos[aba]||""});$("#v").innerHTML=`<header class="cab" data-j="${{"Recepção":"迎",Fichas:"書",Sala:"戦",Off:"話"}[aba]}"><div><h2>${aba}</h2><small>${SUB[aba]}</small></div><button data-a="membros" aria-label="Ver quem está no grupo">${ic("membros")}Grupo</button></header><button data-a="ajuda" class="ajuda">❓ Como funciona</button><div id="topo" hidden></div><div id="chat"></div><p id="aviso" role="status"></p><div id="barra">${dono&&aba=="Sala"?`<label class="bt ${anexo?"on":""}" id="clip" aria-label="Anexar imagem">${ic("fundo")}<input type="file" accept="image/*" data-f="anexo" hidden></label>`:""}${aba=="Off"?`<button data-a="mic" id="mic" aria-label="Gravar ou enviar áudio">${ic("mic")}</button><input type="file" accept="audio/*" id="arqA" data-f="audio" hidden>`:""}<textarea id="txt" aria-label="Sua mensagem" maxlength="${aba=="Fichas"?20000:4000}"></textarea><button data-a="env" id="env" aria-label="Enviar">${ic("env")}</button></div>`;return pintar()}
+if(CH[aba]){setTimeout(()=>{const t=$("#txt");if(t&&!t.value)t.value=textos[aba]||""});$("#v").innerHTML=`<header class="cab" data-j="${{"Recepção":"迎",Fichas:"書",Sala:"戦",Off:"話"}[aba]}"><div><h2>${aba}</h2><small>${SUB[aba]}</small></div><button data-a="membros" aria-label="Ver quem está no grupo">${ic("membros")}Grupo</button></header><button data-a="ajuda" class="ajuda">❓ Como funciona</button>${aba!="Fichas"&&window.Notification?.permission!="granted"?'<button data-a="notif" class="ajuda">🔔 Ativar notificações</button>':""}<div id="topo" hidden></div><div id="chat"></div><p id="aviso" role="status"></p><div id="barra">${dono&&aba=="Sala"?`<label class="bt ${anexo?"on":""}" id="clip" aria-label="Anexar imagem">${ic("fundo")}<input type="file" accept="image/*" data-f="anexo" hidden></label>`:""}${aba=="Off"?`<button data-a="mic" id="mic" aria-label="Gravar ou enviar áudio">${ic("mic")}</button><input type="file" accept="audio/*" id="arqA" data-f="audio" hidden>`:""}<textarea id="txt" aria-label="Sua mensagem" maxlength="${aba=="Fichas"?20000:4000}"></textarea><button data-a="env" id="env" aria-label="Enviar">${ic("env")}</button></div>`;return pintar()}
 rasc=rasc||{nome:"",bio:"",foto:"",banner:"",papel:"",cor:CORES[0],...jog[eu]};tema(rasc.cor);
 const arquivo=(f,t,cls="chip")=>`<label class="${cls}">${t}<input type="file" accept="image/*" data-f="${f}" hidden></label>`;
 $("#v").innerHTML=`<div class="perfil" ${img(rasc.papel)}><div class="carta"><div class="banner" ${img(rasc.banner)}>${arquivo("banner",ic("banner")+"Banner")}</div><div class="av" ${img(rasc.foto)}></div>${arquivo("foto",ic("foto")+"Foto")}${arquivo("papel",ic("fundo")+"Fundo")}
@@ -197,25 +199,25 @@ $("#v").innerHTML=`<div class="perfil" ${img(rasc.papel)}><div class="carta"><di
 <div>${CORES.map(c=>`<button class="cor ${c==rasc.cor?"on":""}" data-cor="${c}" style="background:${c}" aria-label="Cor"></button>`).join("")}</div></div>
 ${["narrador","membro"].includes(cargoDe(eu))?`<p>Cor do seu cargo: ${Object.keys(TONS[cargoDe(eu)]).map(n=>`<button class="chip" data-tom="${n}" style="background:${TONS[cargoDe(eu)][n]}">${rasc.tom==n?"✓ ":""}${n}</button>`).join("")}</p>`:selo(eu)}<p id="aviso" role="status"></p><button class="grande" data-a="salvar">${ic("salvar")}Salvar perfil</button><button data-a="sair">Sair da conta</button>${dono?`<p>${arquivo("fundo",ic("fundo")+"Fundo da narração")}<button class="chip" data-a="semfundo">${ic("semfundo")}Tirar fundo</button></p>`:""}</div>`;$("#v .perfil").scrollTop=rolagem}
 const LIMITE=10,ocupadas=()=>1+Object.entries(cargos).filter(([u,c])=>u!=donoId&&u!=eu&&["membro","narrador"].includes(c)).length;
-const saiu={},textos={},turnos={},mostrar={off:60,rec:60,fichas:60,msgs:60};
-let editando=null,fila=Promise.resolve(),mexeu=false,estilos="",fotos={};
+const saiu={},textos={},mostrar={off:60,rec:60,fichas:60,msgs:60};
+let editando=null,mexeu=false,estilos="",fotos={};
 const semN=n=>String(n??"").replace(/\(\s*n\s*\)/gi,"").trim();
 const idOk=i=>/^[\w-]+$/.test(i);
 function folha(){let css="";fotos={};Object.entries(jog).forEach(([u,p],i)=>{fotos[u]=i;if(img(p.foto))css+=`#chat .f${i}{background-image:url(${p.foto})}`;if(img(p.banner))css+=`#chat .b${i}{background:linear-gradient(#0002,#000d),url(${p.banner}) center/cover}`});
 if(idOk(fundo))css+=`#chat .n .txt:not(.ci):not(.bn){background:linear-gradient(#0005,#000c),url("${urlImg(fundo)}") center/cover}`;
 if(css!=estilos)$("#fotos").textContent=estilos=css}
 function balao(m,canal){const p=jog[m.uid]||{},i=fotos[m.uid],n=canal=="msgs"&&["dono","narrador"].includes(cargoDe(m.uid)),foto=cargoDe(m.uid)=="dono"&&idOk(m.img),bn=!foto&&img(p.banner);
-const meu=m.uid==eu&&!m.antiga,acoes=(meu&&!m.audio?`<button data-ed="${h(m.id)}">Editar</button>`:"")+(meu||dono?`<button data-del="${h(m.id)}">Apagar</button>`:"");
-return`<div class="msg ${n?"n":m.uid==eu?"eu":""}"><button class="av f${i}" data-ver="${h(m.uid)}" aria-label="Ver perfil"></button><div class="txt ${foto?"ci":bn?"bn b"+i:""}" style="--c:${cor(p.cor)}"><b>${h(semN(p.nome||m.nome)||(n?"Narrador":"Jogador"))}${n?" (n)":""} ${selo(m.uid)}</b>${foto?`<img alt="Imagem da narração" src="${urlImg(m.img)}">`:""}${m.audio&&idOk(m.audio)?`<button class="chip" data-audio="${h(m.audio)}" data-u="${h(m.uid)}">▶ Ouvir áudio</button>`:""}${m.txt?`<span class="dito">${h(m.txt)}</span>`:""}${acoes?`<div class="acoes">${acoes}</div>`:""}</div></div>`}
+const meu=m.uid==eu,acoes=(meu&&!m.audio?`<button data-ed="${h(m.id)}">Editar</button>`:"")+(meu||dono?`<button data-del="${h(m.id)}">Apagar</button>`:"");
+return`<div class="msg ${n?"n":m.uid==eu?"eu":""}"><button class="av f${i}" data-ver="${h(m.uid)}" aria-label="Ver perfil"></button><div class="txt ${foto?"ci":bn?"bn b"+i:""}" style="--c:${cor(p.cor)}"><b>${h(semN(p.nome||m.nome)||(n?"Narrador":"Jogador"))}${n?" (n)":""} ${selo(m.uid)}</b>${foto?`<img alt="Imagem da narração" src="${urlImg(m.img)}">`:""}${m.audio&&idOk(m.audio)?`<button class="chip" data-audio="${h(m.audio)}" data-u="${h(m.uid)}">▶ Ouvir áudio</button>`:""}${m.txt?`<span class="dito">${canal=="fichas"?h(m.txt):h(m.txt).replace(/@everyone/gi,"<mark>$&</mark>")}</span>`:""}${acoes?`<div class="acoes">${acoes}</div>`:""}</div></div>`}
 const visiveis=c=>todas[c].filter(m=>{const x=c=="off"&&punicao(m.uid);if(x&&(x.tipo=="banido"||x.tipo=="mudo"&&m.t>x.t))return false;return c!="msgs"||cargoDe(m.uid)||m.t<saiu[m.uid]});
 function pintar(){const canal=CH[aba];if(!canal)return;msgs=visiveis(canal);folha();
-const ult=Object.entries(turnos).filter(([u])=>["dono","narrador"].includes(cargoDe(u))).sort((a,b)=>b[1].t-a[1].t)[0];turno=ult?ult[1].vez:"";
+turno=vez;
 const t=$("#topo"),nar=ehNar();t.hidden=!(canal=="msgs"?nar:dono);
 if(dono&&canal!="msgs")t.innerHTML=`<button data-a="trava" style="width:100%">${ic(fechado[canal]?"fechado":"aberto")}${fechado[canal]?"Canal fechado. Tocar para abrir":"Canal aberto. Tocar para fechar"}</button>`;
 if(nar&&canal=="msgs"){if(!$("#vez"))t.innerHTML=`<div class="nar"><input id="nn" maxlength="30" aria-label="Nome do narrador" placeholder="Nome do narrador"><b>(n)</b></div><select id="vez" aria-label="Quem pode escrever"></select>`;const nn=$("#nn");if(document.activeElement!=nn)nn.value=jog[eu]?.nome||"";const v=$("#vez");if(document.activeElement!=v){v.innerHTML=`<option value="">Só o narrador escreve</option><option value="*">Todos os membros podem escrever</option>`+Object.entries(jog).filter(([k])=>k!=eu&&cargoDe(k)).map(([k,p])=>`<option value="${h(k)}">Só ${h(p.nome)}</option>`).join("");v.value=turno}}
 const c=$("#chat"),fim=!c.firstChild||c.scrollHeight-c.scrollTop-c.clientHeight<80;
 const ver_=msgs.slice(-mostrar[canal]),itens=[];
-if(msgs.length>ver_.length)itens.push(["mais",`<button id="mais" data-a="mais">Ver mensagens anteriores</button>`]);
+if(todas[canal].length>=mostrar[canal])itens.push(["mais",`<button id="mais" data-a="mais">Ver mensagens anteriores</button>`]);
 ver_.forEach(m=>itens.push([m.id,balao(m,canal)]));
 if(!msgs.length)itens.push(["vazio",`<div>${canal=="msgs"?"Nenhuma cena ainda.":"Nenhuma mensagem ainda."}</div>`]);
 const velhos=new Map([...c.children].map(e=>[e.dataset.k,e]));
@@ -228,13 +230,52 @@ $("#txt").placeholder=canal=="msgs"&&!dono&&!cargoDe(eu)?"Só leitura por enquan
 aviso(estado||(canal=="msgs"&&!dono&&!cargoDe(eu)?"Você pode ler. Para jogar, espere a aprovação":canal=="off"&&!pena(eu)&&semCargo()?"O Off abre depois que o dono aprovar você":!jog[eu]?.nome&&!dono?"Primeiro passo: crie seu perfil na aba Perfil":canal=="off"&&pena(eu)?"Você está silenciado no Off":editando?"Editando uma mensagem":canal!="msgs"?(fechado[canal]?"Canal fechado: só leitura":"Todos podem escrever"):turno=="*"?"Todos os membros podem escrever":turno==""?"Só o narrador escreve agora":"Vez de "+(jog[turno]?.nome||"um jogador")))}
 const falha=()=>aviso("Não foi possível salvar. Verifique a conexão ou peça permissão ao dono.");
 const bytes=o=>new Blob([JSON.stringify(o)]).size;
-function mudar(canal,uid,fn){const p=fila.then(async()=>{const r=db.doc(canal+"/"+uid),s=await r.get();if(!s.exists&&s.metadata?.fromCache&&todas[canal].some(m=>m.uid==uid))throw Error("sem conexão");const antes=s.exists?[...s.data().itens||[]]:[],itens=fn([...antes]);while(itens.length>1&&bytes({itens})>200000)itens.shift();await r.set({itens});antes.filter(m=>idOk(m.audio||"-!")&&m.audio&&!itens.some(x=>x.audio==m.audio)).forEach(m=>db.doc("audio/"+uid+"/c/"+m.audio).delete().catch(()=>{}))});fila=p.catch(()=>{});return p}
+const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const msgRef=(canal,id)=>loja.doc("m_"+canal+"/"+id);
+const novoId=()=>Date.now()+"-"+Math.random().toString(36).slice(2,9);
+async function enviar(canal,id,txt,foto="",audio=""){await msgRef(canal,id).set({uid:eu,t:TS(),txt,img:foto,audio});if(canal!="fichas"&&MARCA.test(txt))empurrar(canal,id);if(canal=="fichas"&&!dono)await db.doc("temficha/"+eu).set({id})}
+async function apagar(canal,m){await msgRef(canal,m.id).delete();if(m.audio&&idOk(m.audio))await db.doc("audio/"+m.uid+"/c/"+m.audio).delete().catch(()=>{});
+if(canal=="fichas"&&m.uid==eu){const r=await loja.collection("m_fichas").where("uid","==",eu).limit(1).get();if(r.empty)await db.doc("temficha/"+eu).delete()}}
+const podeMarcar=()=>ehNar()||ehAdm(eu),MARCA=/@everyone/i,avisados=new Set();
+let desde=Date.now();try{desde=Number(localStorage.getItem("visto"))||desde}catch(e){}
+function avisar(n){const canal=Object.keys(CH).find(k=>CH[k]==n);try{localStorage.setItem("visto",Date.now())}catch(e){}
+if(n=="fichas")return;
+for(const m of todas[n]){if(m.t<=desde||m.uid==eu||!MARCA.test(m.txt||"")||avisados.has(m.id))continue;avisados.add(m.id);
+const titulo="📣 @everyone em "+canal,corpo=(jog[m.uid]?.nome||"Alguém")+": "+m.txt.slice(0,120);
+const t=$("#toast");t.textContent=titulo+" — "+corpo;t.dataset.ir=canal;t.hidden=false;clearTimeout(t._x);t._x=setTimeout(()=>t.hidden=true,8000);navigator.vibrate?.(200);
+if(document.hidden&&window.Notification?.permission=="granted")navigator.serviceWorker?.ready.then(r=>r.showNotification(titulo,{body:corpo,tag:"everyone",renotify:true})).catch(()=>{})}}
+async function ativar(){if(!window.Notification||!navigator.serviceWorker)return aviso("Este navegador não permite notificações. O aviso aparece só dentro do site.");
+const p=await Notification.requestPermission();await inscrever();aviso(p=="granted"?"Notificações ativadas.":"Notificações bloqueadas. Libere nas configurações do navegador.")}
+navigator.serviceWorker?.register("sw.js").catch(()=>{});
+/* ====== COLE AQUI o endereço do seu Worker ====== */
+const PUSH_URL="COLE_AQUI";
+const CHAVE_PUSH="BOQ2zGUi1BmpR2KkOpQr46M-lbIHgR8JALviLuZPU6e3qmPUOeTNCAuv_5kw3gpXxTGlBinwJafT7KJT8KBT3sU";
+async function inscrever(){try{if(PUSH_URL=="COLE_AQUI"||!eu||window.Notification?.permission!="granted")return;
+const r=await navigator.serviceWorker.ready,chave=Uint8Array.from(atob(CHAVE_PUSH.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const x=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave});
+const id=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x.endpoint)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+await db.doc("push/"+id).set({uid:eu,url:x.endpoint})}catch(e){aviso("Não consegui ativar o aviso com o site fechado.")}}
+async function empurrar(canal,id){if(PUSH_URL=="COLE_AQUI")return;try{const r=await fetch(PUSH_URL,{method:"POST",headers:{Authorization:"Bearer "+await firebase.auth().currentUser.getIdToken()},body:JSON.stringify({canal,id})});if(!r.ok)throw 0}catch(e){aviso("Mensagem enviada, mas a notificação falhou.")}}
+const ouvindo={};
+function escutar(n){ouvindo[n]?.();let fim=false,espera,parar=()=>{};
+const liga=()=>{parar=loja.collection("m_"+n).orderBy("t","desc").limit(mostrar[n]).onSnapshot(s=>{todas[n]=s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{...x,id:d.id,t:x.t?.toMillis?.()||0}}).reverse();mudou();avisar(n)},e=>{todas[n]=[];mudou();if(!fim)espera=setTimeout(liga,8000)})};
+liga();ouvindo[n]=()=>{fim=true;clearTimeout(espera);parar()}}
+async function migrar(){if((await db.doc("sala/migrado").get()).exists)return;
+let lote=loja.batch(),n=0;const grava=async(ref,v)=>{lote.set(ref,v);if(++n==200){await lote.commit();lote=loja.batch();n=0}};
+for(const canal of Object.values(CH)){const r=await loja.collection(canal).get();
+for(const d of r.docs){const x=d.data(),itens=Array.isArray(x.itens)?x.itens.map(m=>({...m,uid:d.id})):/^\d+-/.test(d.id)?[{...x,id:d.id}]:[];
+for(const m of itens){if(!m.uid||!m.id)continue;await grava(msgRef(canal,m.id),{uid:m.uid,t:firebase.firestore.Timestamp.fromMillis(m.t||0),txt:m.txt||"",img:m.img||"",audio:m.audio||""});
+if(canal=="fichas")await grava(loja.doc("temficha/"+m.uid),{id:m.id})}}}
+const mods=(await loja.collection("mod").get()).docs.sort((a,b)=>(a.id==eu)-(b.id==eu)),p={};
+mods.forEach(d=>Object.entries(d.data().alvos||{}).forEach(([u,x])=>{if(d.id==eu?x.tipo:!p[u]||x.t>p[u].t)p[u]={tipo:x.tipo||"",t:x.t||0,por:d.id}}));
+for(const[u,v]of Object.entries(p))await grava(loja.doc("pena/"+u),v);
+await lote.commit();await db.doc("sala/migrado").set({t:Date.now()})}
 let gravador=null,semMic=false;
 const AUDIO=/^data:audio\/[\w.+-]+(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+\/=]+$/;
-async function mandarAudio(blob){if(!db||!pronto||pena(eu))return aviso("Não é possível enviar agora.");if(blob.size>185000)return aviso("Áudio grande demais.");
+async function mandarAudio(blob){if(!db||!pronto||pena(eu))return aviso("Não é possível enviar agora.");if(blob.size>700000)return aviso("Áudio grande demais.");
 try{aviso("Enviando áudio...");const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});if(!AUDIO.test(d))return aviso("Formato de áudio não aceito.");
 const id=Date.now()+"-"+Math.random().toString(36).slice(2,7);await db.doc("audio/"+eu+"/c/"+id).set({d});
-await mudar("off",eu,l=>{l.push({id,t:Date.now(),txt:"",img:"",audio:id});let n=0;return l.reverse().filter(m=>!m.audio||++n<=10).reverse()});aviso("Áudio enviado.")}catch(e){falha()}}
+await enviar("off",id,"","",id);aviso("Áudio enviado.")}catch(e){falha()}}
 async function microfone(){if(gravador)return gravador.stop();if(semMic)return $("#arqA").click();
 try{const fluxo=await navigator.mediaDevices.getUserMedia({audio:true}),partes=[],g=new MediaRecorder(fluxo,{audioBitsPerSecond:24000}),limite=setTimeout(()=>g.state!="inactive"&&g.stop(),30000);
 g.ondataavailable=e=>partes.push(e.data);g.onstop=()=>{clearTimeout(limite);fluxo.getTracks().forEach(t=>t.stop());gravador=null;pintar();if(aba=="Off")mandarAudio(new Blob(partes,{type:g.mimeType.split(";")[0]}))};
@@ -264,18 +305,20 @@ if(d.cor){rasc.cor=d.cor;mexeu=true;return ver()}
 if(d.tom){rasc.tom=d.tom;mexeu=true;return ver()}
 const canal=CH[aba];
 if(d.adm){const u=d.adm;try{await db.doc("adms/"+u).set({a:!ehAdm(u),t:Date.now()})}catch(e){falha()}return}
-if(d.alvo){if(!possoPunir(d.alvo))return;try{await db.doc("mod/"+eu).set({alvos:{...mods[eu],[d.alvo]:{tipo:d.pena,t:Date.now()}}})}catch(e){falha()}return}
+if(d.alvo){if(!possoPunir(d.alvo))return;try{await db.doc("pena/"+d.alvo).set({tipo:d.pena,por:eu,t:Date.now()})}catch(e){falha()}return}
 if(d.audio){try{const s=await db.doc("audio/"+d.u+"/c/"+d.audio).get(),src=s.exists?s.data().d:"";if(!AUDIO.test(src))return aviso("Áudio indisponível.");const a=document.createElement("audio");a.controls=true;a.src=src;a.style.width="100%";el.replaceWith(a);a.play().catch(()=>{})}catch(e){aviso("Não consegui carregar o áudio.")}return}
 if(d.ed){const m=todas[canal].find(x=>x.id==d.ed);if(!m)return;editando={canal,id:m.id};const t=$("#txt");t.value=textos[aba]=m.txt;pintar();return t.focus()}
 if(d.del){if(el.textContent!="Confirmar?"){el.textContent="Confirmar?";return}
 const m=todas[canal].find(x=>x.id==d.del);if(!m)return;
-try{if(m.antiga)await db.doc(canal+"/"+m.id).delete();else await mudar(canal,m.uid,l=>l.filter(x=>x.id!=m.id));if(editando?.id==m.id){editando=null;$("#txt").value=textos[aba]="";pintar()}}catch(e){falha()}return}
+try{await apagar(canal,m);if(editando?.id==m.id){editando=null;$("#txt").value=textos[aba]="";pintar()}}catch(e){falha()}return}
+if(d.ir){el.hidden=true;if(d.ir=="Sala"&&!veSala())return;editando=null;aba=d.ir;return ver()}
 const a=d.a;if(!a)return;
+if(a=="notif"){await ativar();if(window.Notification?.permission=="granted")el.remove();return}
 if(a=="mic")return microfone();
 if(a=="sair")return firebase.auth().signOut().then(()=>location.reload());
 if(a=="ajuda")return ajuda();
 if(a=="membros"){listaDe=aba;return lista()}
-if(a=="mais"){const c=$("#chat"),resto=c.scrollHeight-c.scrollTop;mostrar[canal]+=60;pintar();c.scrollTop=c.scrollHeight-resto;return}
+if(a=="mais"){const c=$("#chat"),resto=c.scrollHeight-c.scrollTop;mostrar[canal]+=60;escutar(canal);setTimeout(()=>c.scrollTop=c.scrollHeight-resto,600);return}
 if(CH[a]||a=="Perfil"){if(editando){textos[aba]="";editando=null}aba=a;if(gravador)gravador.stop();if(!mexeu)rasc=null;return ver()}
 if(!db)return aviso("Entre com sua conta Google.");
 if((a=="salvar"||a=="env")&&!pronto)return aviso("Ainda carregando, tente de novo.");
@@ -283,17 +326,16 @@ try{
 if(a=="salvar"){rasc.nome=semN(rasc.nome);if(!rasc.nome)return aviso("Escolha um nome.");await db.doc("jog/"+eu).set(rasc);mexeu=false;aviso("Perfil salvo.")}
 if(a=="trava")await db.doc("sala/canais").set({...fechado,[canal]:!fechado[canal]});
 if(a=="semfundo"){await db.doc("sala/fundo").set({id:""});aviso("Foto de fundo retirada.")}
-if(a=="env"){if(ocupado)return aviso("Espere a imagem terminar de enviar.");const t=$("#txt"),txt=t.value.trim(),ed=editando,foto=!ed&&dono&&canal=="msgs"?anexo:"";if(!txt&&!foto)return;
+if(a=="env"){if(ocupado)return aviso("Espere a imagem terminar de enviar.");const t=$("#txt"),txt=t.value.trim(),ed=editando,foto=!ed&&dono&&canal=="msgs"?anexo:"";if(!txt&&!foto)return;if(canal!="fichas"&&MARCA.test(txt)&&!podeMarcar())return aviso("Só o Dono, Narrador ou ADM podem usar @everyone.");
 t.value=textos[aba]="";editando=null;if(foto){anexo="";$("#clip")?.classList.remove("on")}
-const id=Date.now()+"-"+Math.random().toString(36).slice(2,7);
-try{await mudar(canal,eu,l=>ed?l.map(x=>x.id==ed.id?{...x,txt}:x):[...l,{id,t:Date.now(),txt,img:foto}])}catch(e){t.value=textos[aba]=txt;editando=ed;if(foto)anexo=foto;throw e}pintar()}
+try{if(ed)await msgRef(canal,ed.id).update({txt});else await enviar(canal,novoId(),txt,foto)}catch(e){t.value=textos[aba]=txt;editando=ed;if(foto)anexo=foto;throw e}pintar()}
 }catch(e){falha()}});
 document.addEventListener("input",ev=>{const i=ev.target.id;if(i=="txt")textos[aba]=ev.target.value;if(rasc&&(i=="nome"||i=="bio")){rasc[i]=ev.target.value;mexeu=true}});
 document.addEventListener("change",async ev=>{const el=ev.target;
 if(el.dataset.u&&el.value!="nenhum"&&!cargoDe(el.dataset.u)&&ocupadas()>=LIMITE){el.value="nenhum";el.blur();$("#vagas").textContent="Grupo cheio: "+LIMITE+" pessoas. Remova alguém antes de adicionar.";return}
 if(el.dataset.u)return db.doc("cargos/"+el.dataset.u).set({c:el.value,t:Date.now()}).then(()=>{el.blur();lista()},falha);
 if(el.id=="nn"){const nome=semN(el.value);if(!nome)return;return db.doc("jog/"+eu).set({...perfilSalvo(),nome}).then(()=>aviso("Nome do narrador salvo."),falha)}
-if(el.id=="vez")return db.doc("turnos/"+eu).set({vez:el.value,t:Date.now()}).catch(falha);
+if(el.id=="vez")return db.doc("sala/vez").set({vez:el.value,por:eu,t:Date.now()}).catch(falha);
 const k=el.dataset.f,f=el.files?.[0];if(!k||!f)return;
 el.value="";if(k=="audio")return converter(f);if(k=="anexo")ocupado=true;
 try{const m=await createImageBitmap(f),W={foto:160,banner:480,papel:480,fundo:1080,anexo:1080}[k],c=document.createElement("canvas");
@@ -304,19 +346,20 @@ else{rasc[k]=c.toDataURL("image/jpeg",.7);mexeu=true;ver();aviso("Toque em Salva
 }catch(e){aviso("Não consegui usar essa foto. Tente outra.")}finally{if(k=="anexo")ocupado=false}});
 (async()=>{const u=await window.claude?.use("user");db=await window.claude?.use("db");eu=u&&await u.id();
 if(!db||!eu){db=null;estado="Entre com sua conta Google.";return pintar()}
-dono=await u.isOwner();estado="";try{if(!localStorage.getItem("guia")){ajuda();localStorage.setItem("guia","1")}}catch(e){}if(dono)arq=await window.claude.use("assets");
+dono=await u.isOwner();estado="";inscrever();try{if(!localStorage.getItem("guia")){ajuda();localStorage.setItem("guia","1")}}catch(e){}if(dono)arq=await window.claude.use("assets");
 const erro=()=>{estado="Conexão perdida. Reabra o app.";pintar()};
 db.doc("sala/fundo").onSnapshot(s=>{fundo=s.exists?s.data().id:"";pintar()},erro);
-db.collection("turnos").onSnapshot(s=>{for(const k in turnos)delete turnos[k];s.docs.forEach(d=>turnos[d.id]=d.data());pintar()},erro);
+db.doc("sala/vez").onSnapshot(s=>{vez=s.exists?s.data().vez:"";pintar()},erro);
 db.collection("jog").onSnapshot(s=>{jog={};s.docs.forEach(d=>jog[d.id]=d.data());if(jog[eu]&&aba!="Perfil")tema(jog[eu].cor);const novo=!pronto;pronto=true;if(novo&&mexeu&&rasc)Object.entries(jog[eu]||{}).forEach(([k,v])=>{if(!rasc[k])rasc[k]=v});if(aba=="Perfil"&&novo){if(!mexeu)rasc=null;ver()}pintar()},erro);
 db.doc("sala/canais").onSnapshot(s=>{fechado=s.exists?s.data():{};pintar()},erro);
-db.doc("gente/"+eu).set({t:Date.now()}).catch(()=>{});if(dono)db.doc("sala/dono").set({uid:eu}).catch(()=>{});
+db.doc("gente/"+eu).set({t:Date.now()}).catch(()=>{});
 db.doc("sala/dono").onSnapshot(s=>{donoId=s.exists?s.data().uid:"";mudou()},erro);
 db.collection("gente").onSnapshot(s=>{gente={};s.docs.forEach(d=>gente[d.id]=1);mudou()},erro);
 db.collection("cargos").onSnapshot(s=>{cargos={};s.docs.forEach(d=>{cargos[d.id]=d.data().c;saiu[d.id]=d.data().t});mudou()},erro);
 db.collection("adms").onSnapshot(s=>{s.docs.forEach(d=>adms[d.id]=d.data());mudou()},erro);
-db.collection("mod").onSnapshot(s=>{s.docs.forEach(d=>mods[d.id]=d.data().alvos);mudou()},erro);
-Object.values(CH).forEach(n=>db.collection(n).onSnapshot(s=>{todas[n]=s.docs.flatMap(d=>{const x=d.data();return Array.isArray(x.itens)?x.itens.map(m=>({...m,uid:d.id})):/^\d+-/.test(d.id)?[{...x,id:d.id,antiga:true}]:[]}).sort((a,b)=>a.t-b.t);mudou()},erro));
+db.collection("pena").onSnapshot(s=>{for(const k in penas)delete penas[k];s.docs.forEach(d=>penas[d.id]=d.data());mudou()},erro);
+if(dono)try{await migrar()}catch(e){aviso("Não consegui copiar o histórico antigo. Reabra o app.")}
+Object.values(CH).forEach(escutar);
 ver()})();
 ver();
 </script></body></html>
