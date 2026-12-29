@@ -169,7 +169,7 @@ let fechado={},temFicha=false,cargos={},gente={},donoId="",listaDe="";
 const TONS={dono:{ouro:"#e0a800"},narrador:{preto:"#000",rosa:"#e8468f"},membro:{azul:"#2563eb",marrom:"#7c4a2a"}},NOMES={dono:"Dono",narrador:"Narrador",membro:"Membro"};
 const cargoDe=u=>!u?"":dono&&u==eu||u==donoId?"dono":["narrador","membro"].includes(cargos[u])?cargos[u]:"";
 const ehNar=()=>["dono","narrador"].includes(cargoDe(eu));
-const veSala=()=>ehNar()||cargoDe(eu)=="membro"||cargos[eu]!="nenhum"&&todas.fichas.some(m=>m.uid==eu);
+const veSala=()=>ehNar()||cargoDe(eu)=="membro"||cargos[eu]!="nenhum"&&(temFicha||todas.fichas.some(m=>m.uid==eu));
 const seloCargo=u=>{const c=cargoDe(u),t=TONS[c];return t?`<span class="cg" style="background:${t[jog[u]?.tom]||Object.values(t)[0]};color:${c=="dono"?"#000":"#fff"}">${NOMES[c]}</span>`:""};
 const adms={},penas={};let vez="";
 const ehAdm=u=>!!u&&!!adms[u]?.a;
@@ -264,8 +264,8 @@ const msgRef=(canal,id)=>loja.doc("m_"+canal+"/"+id);
 const novoId=()=>Date.now()+"-"+Math.random().toString(36).slice(2,9);
 async function enviar(canal,id,txt,foto="",audio=""){await msgRef(canal,id).set({uid:eu,t:TS(),txt,img:foto,audio});if(canal!="fichas"&&MARCA.test(txt))empurrar(canal,id);if(canal=="fichas"&&!dono)await db.doc("temficha/"+eu).set({id})}
 async function apagar(canal,m){await msgRef(canal,m.id).delete();if(m.audio&&idOk(m.audio))await db.doc("audio/"+m.uid+"/c/"+m.audio).delete().catch(()=>{});
-if(canal=="fichas"&&m.uid==eu){const r=await loja.collection("m_fichas").where("uid","==",eu).limit(1).get();if(r.empty)await db.doc("temficha/"+eu).delete()}}
-const FICHA="▰ֹ▰︬                                           ▰ֹ▰\n*❲ 花 ❳𝆬*            ꥈ𓂃ׁ◍۫۫۫𝆯۫۫۫◍ׁ𓂃ꥈ.            *❲ 金 ❳𝆬*\n            *柔術 𝐅𝗂𝖼𝗁𝖺 — 𝗥𝗣𝗚.*\n         ━━━━━━━━\n ━━̸ *𝐍ome:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n ━━̸ *𝐀parência:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄nergia 𝐀maldiçoada:*\n╌᜔╌̷̸𝆬┄ׅ┄\n━━̸ *𝐈dade:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐓écnica 𝐈nata:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄spécie:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐎bjetivo:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐇istória:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐂lã:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐆ênero:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐀finidade:*\n╌᜔╌̷̸𝆬┄ׅ┄  \n\n「 • • • 」\n• _*𝐈nformações*\n_╼¬ 𝐍ome:\n_╼¬ 𝐔ltimos 4 dígitos do número: \n_╼¬ 𝐃isponibilidade:";
+if(canal=="fichas"){const r=await loja.collection("m_fichas").where("uid","==",m.uid).limit(1).get();if(r.empty)await db.doc("temficha/"+m.uid).delete()}}
+const FICHA="▰ֹ▰︬                                           ▰ֹ▰\n*❲ 花 ❳𝆬*            ꥈ𓂃ׁ◍۫۫۫𝆯۫۫۫◍ׁ𓂃ꥈ.            *❲ 金 ❳𝆬*\n            *柔術 𝐅𝗂𝖼𝗁𝖺 — 𝗥𝗣𝗚.*\n         ━━━━━━━━\n ━━̸ *𝐍ome:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n ━━̸ *𝐀parência:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄nergia 𝐀maldiçoada:*\n╌᜔╌̷̸𝆬┄ׅ┄\n━━̸ *𝐈dade:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐓écnica 𝐈nata:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐄spécie:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐎bjetivo:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐇istória:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐂lã:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐆ênero:*\n╌᜔╌̷̸𝆬┄ׅ┄ \n━━̸ *𝐀finidade:*\n╌᜔╌̷̸𝆬┄ׅ┄  \n\n「 • • • 」\n• _*𝐈nformações*\n_╼¬ 𝐍ome:\n_╼¬ 𝐃isponibilidade:";
 const podeMarcar=()=>ehNar()||ehAdm(eu),MARCA=/@everyone/i,avisados=new Set();
 let desde=Date.now();try{desde=Number(localStorage.getItem("visto"))||desde}catch(e){}
 function avisar(n){const canal=Object.keys(CH).find(k=>CH[k]==n);try{localStorage.setItem("visto",Date.now())}catch(e){}
@@ -385,6 +385,7 @@ const erro=()=>{estado="Conexão perdida. Reabra o app.";pintar()};
 db.doc("sala/fundo").onSnapshot(s=>{fundo=s.exists?s.data().id:"";pintar()},erro);
 db.doc("sala/vez").onSnapshot(s=>{vez=s.exists?s.data().vez:"";pintar()},erro);
 db.collection("jog").onSnapshot(s=>{jog={};s.docs.forEach(d=>jog[d.id]=d.data());if(jog[eu]&&aba!="Perfil")tema(jog[eu].cor);const novo=!pronto;pronto=true;if(novo&&mexeu&&rasc)Object.entries(jog[eu]||{}).forEach(([k,v])=>{if(!rasc[k])rasc[k]=v});if(aba=="Perfil"&&novo){if(!mexeu)rasc=null;ver()}pintar()},erro);
+db.doc("temficha/"+eu).onSnapshot(s=>{temFicha=s.exists;mudou()},erro);
 db.doc("sala/canais").onSnapshot(s=>{fechado=s.exists?s.data():{};pintar()},erro);
 db.doc("gente/"+eu).set({t:Date.now()}).catch(()=>{});
 db.doc("sala/dono").onSnapshot(s=>{donoId=s.exists?s.data().uid:"";mudou()},erro);
