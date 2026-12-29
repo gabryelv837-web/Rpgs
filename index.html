@@ -148,7 +148,8 @@ const CONFIG={apiKey:"AIzaSyCdnOdw1F1m-2cpGecwTo2oCZW9VOQEnbQ",authDomain:"rpgs-
 if(CONFIG.apiKey=="COLE_AQUI")return diz("Falta colar a configuração do Firebase no index.html.");
 firebase.initializeApp(CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
 q("google").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>diz("Não deu para entrar ("+e.code+"). Abra no Chrome ou Safari."));
-const logado=new Promise(r=>auth.onAuthStateChanged(u=>{if(u){q("entrar").style.display="none";r(u)}}));
+try{if(localStorage.getItem("logado"))q("entrar").style.display="none"}catch(e){}
+const logado=new Promise(r=>auth.onAuthStateChanged(u=>{q("entrar").style.display=u?"none":"grid";try{u?localStorage.setItem("logado","1"):localStorage.removeItem("logado")}catch(e){}if(u)r(u)}));
 const doc_=d=>({id:d.id,exists:d.exists,data:()=>d.data(),metadata:d.metadata});
 function ouvir(ref,conv,ok,err){(function liga(){ref.onSnapshot(s=>ok(conv(s)),e=>{if(e.code=="permission-denied"){ok(conv(null));setTimeout(liga,8000)}else err&&err(e)})})()}
 const db={doc:p=>{const r=fs.doc(p);return{get:async()=>doc_(await r.get()),set:v=>r.set(v),delete:()=>r.delete(),onSnapshot:(a,b)=>ouvir(r,s=>s?doc_(s):{exists:false,data:()=>undefined},a,b)}},collection:p=>({onSnapshot:(a,b)=>ouvir(fs.collection(p),s=>({docs:s?s.docs.map(doc_):[]}),a,b)})};
